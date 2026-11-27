@@ -1,0 +1,30 @@
+{
+  "name": "tq-campus",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cargar:plan": "node scripts/cargar-plan-personas.cjs",
+    "cargar:prototipo": "node scripts/cargar-prototipo.cjs",
+    "dev": "node scripts/serve.cjs dev",
+    "demo": "node scripts/serve.cjs demo",
+    "build": "next build --webpack",
+    "start": "node scripts/serve.cjs start",
+    "test": "node --test tests/*.test.cjs",
+    "demo:lan": "node scripts/serve.cjs demo:lan"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.1.17",
+    "@nestjs/core": "11.1.17",
+    "@nestjs/platform-express": "11.1.17",
+    "next": "16.4.2",
+    "pg": "8.20.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "@next/env": "16.4.2"
+  }
+}

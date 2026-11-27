@@ -1,0 +1,110 @@
+.tqi-trigger, .tqi-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #00557f;
+  cursor: pointer;
+}
+.tqi-trigger {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #cbdce7;
+  background: #fff;
+}
+.tqi-trigger:hover, .tqi-trigger[aria-expanded=true] { border-color: #9cbfcf; background: #edf6fb; }
+.tqi-count {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 20px;
+  background: #00557f;
+  color: #fff;
+  font: 600 9px/1 var(--sans);
+}
+.tqi-dialog {
+  position: fixed;
+  inset: 76px max(16px, calc((100vw - 1340px)/2), 5vw) auto auto;
+  width: min(390px, calc(100% - 24px));
+  margin: 0;
+  padding: 0;
+  max-height: calc(100dvh - 92px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #d4e2ea;
+  border-radius: 22px;
+  color: #0c293c;
+  background: #fff;
+  box-shadow: 0 24px 80px #00304427;
+}
+.tqi-dialog::backdrop { background: rgb(11 36 52 / .22); }
+.tqi-dialog-inner { padding: 20px; }
+.tqi-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.tqi-dialog h2 { font: 600 19px/1.2 var(--sans); letter-spacing: -.04em; margin: 0; color: #0c293c; }
+.tqi-close { width: 36px; height: 36px; padding: 0; border: 0; background: #edf3f7; }
+.tqi-close:hover { background: #dcecf4; }
+.tqi-inbox { min-width: 0; color: #0c293c; font: 400 14px/1.55 var(--sans); }
+.tqi-empty { display: grid; justify-items: center; gap: 7px; text-align: center; padding: 27px 15px; background: #f2f7fa; border-radius: 16px; }
+.tqi-mark { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 13px; background: #e5f2f9; color: #00557f; }
+.tqi-empty .tqi-mark { margin-bottom: 3px; }
+.tqi-empty strong { font-size: 15px; font-weight: 600; }
+.tqi-inbox .tqi-empty p, .tqi-loading { margin: 0; max-width: 40ch; font-size: 13px; color: #526875; line-height: 1.6; }
+.tqi-loading { padding: 12px; }
+.tqi-list { display: grid; list-style: none; padding: 0; margin: 0; }
+.tqi-list > li + li { border-top: 1px solid #d9e4eb; }
+.tqi-inbox .tqi-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 7px; border-radius: 12px; text-decoration: none; color: #0c293c; }
+a.tqi-row:hover { background: #f2f7fa; }
+.tqi-unavailable .tqi-row-action { color: #536979; font-weight: 400; }
+.tqi-row-copy { min-width: 0; display: grid; gap: 3px; }
+.tqi-row-copy strong, .tqi-banner-copy strong { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.tqi-row-copy small { font-size: 12px; color: #536979; }
+.tqi-row-action, .tqi-banner-copy a { display: inline-flex; align-items: center; gap: 5px; color: #00557f; padding-top: 4px; font-weight: 600; font-size: 12px; }
+.tqi-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fff2e6; color: #593d29; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 13px; }
+.tqi-error button { cursor: pointer; color: #00557f; background: white; border: 1px solid #d9e4eb; border-radius: 99px; padding: 6px 12px; }
+.tqi-banner {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 14;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(360px, calc(100% - 32px));
+  padding: 16px;
+  border: 1px solid #c6dce7;
+  border-radius: 19px;
+  color: #0c293c;
+  background: #fff;
+  box-shadow: 0 9px 40px rgb(6 58 86 / .18);
+  font: 400 14px/1.45 var(--sans);
+}
+.tqi-banner-copy { min-width: 0; flex: 1; }
+.tqi-banner-copy small { color: #506878; display: block; margin-bottom: 3px; font-size: 11px; }
+.tqi-banner-copy strong { display: block; }
+.tqi-banner-copy a { min-height: 36px; text-decoration: none; }
+.tqi-banner-copy a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tqi-banner .tqi-close { height: 32px; width: 32px; }
+.tqi-banner :focus-visible { outline: 3px solid #007ebd; outline-offset: 2px; }
+.tx-sheet-account { display: none; }
+@media (max-width: 600px) {
+  .tqi-dialog { inset: 12px 12px auto; width: auto; max-height: calc(100dvh - 24px); }
+  .tqi-dialog-inner { padding: 17px; }
+}
+@media (max-width: 359px) {
+  .tx-header-tools.has-invitations .tx-user { display: none; }
+  .tx-sheet-account { display: grid; gap: 2px; padding: 12px 12px 0; margin-top: 12px; border-top: 1px solid #d9e4eb; }
+  .tx-sheet-account small { color: #526875; font-size: 12px; overflow-wrap: anywhere; }
+  .tx-sheet-account button { display: flex; align-items: center; gap: 7px; padding: 10px 0; border: 0; background: none; color: #00557f; font-size: 13px; font-weight: 600; }
+  .tqi-banner { width: calc(100% - 20px); right: 10px; gap: 8px; padding: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tqi-banner, .tqi-dialog[open] { animation: tqi-arrival .2s ease-out; }
+  @keyframes tqi-arrival { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+}

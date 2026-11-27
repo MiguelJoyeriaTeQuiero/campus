@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relevo de turno en tienda · Te Quiero Formación</title>
+  <link rel="stylesheet" href="../../marca/fuentes.css">
+  <link rel="stylesheet" href="./guia.css">
+  <script src="./guia.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header><div class="shell">
+    <img src="../../marca/logo.svg" width="174" height="33" alt="Te Quiero">
+    <button type="button" class="print-button" data-print hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1"/></svg>Imprimir</button>
+  </div></header>
+  <div class="hero"><div class="shell">
+    <p class="eyebrow">Ejemplo didáctico con datos ficticios</p>
+    <h1>Relevo de turno en tienda</h1><p class="lead">Prepara una nota para que la siguiente persona pueda retomar un encargo y sepa cuándo volver a comprobarlo.</p>
+    <nav class="jump" aria-label="Contenido de la guía"><a href="#pasos">Cómo hacerlo</a><a href="#caso">Caso resuelto</a><a href="#practica">Comprueba lo aprendido</a></nav>
+  </div></div>
+  <main class="shell" id="contenido" tabindex="-1">
+    <section id="pasos" aria-labelledby="pasos-titulo">
+      <h2 id="pasos-titulo">Qué necesita saber el siguiente turno</h2>
+      <ol class="steps">
+        <li><h3>Identifica el asunto.</h3><p>Indica la referencia de la pieza o del encargo y su última actualización. Así, quien recoge el turno puede localizar la ficha.</p></li>
+        <li><h3>Distingue lo comprobado de lo pendiente.</h3><p>Describe el estado que has podido verificar. Si falta una confirmación, di de quién depende.</p></li>
+        <li><h3>Acuerda el siguiente paso.</h3><p>Deja una acción concreta, la persona que se encargará y la hora prevista. Pídele que te diga qué hará primero.</p></li>
+      </ol>
+    </section>
+    <section id="caso" aria-labelledby="caso-titulo">
+      <h2 id="caso-titulo">Caso resuelto</h2>
+      <p>A las 16:20, Luz entrega el turno a Nora. La ficha R-204 corresponde a una pulsera cuya recogida está prevista para las 18:30. El taller ha recibido la pieza y todavía debe confirmar que está lista.</p>
+      <div class="case-note"><h3>La nota que recibe Nora</h3>
+        <blockquote>«R-204 · 16:20. El taller confirma la recepción de la pulsera. Falta confirmar que está lista. Nora consultará al taller a las 17:30 y anotará la respuesta en la ficha antes de la recogida de las 18:30».</blockquote>
+      </div>
+      <p>Nora localiza R-204 y confirma en voz alta la consulta de las 17:30. La nota permite retomar el encargo incluso si Luz ya ha salido.</p>
+    </section>
+    <section id="practica" aria-labelledby="practica-titulo">
+      <h2 id="practica-titulo">Comprueba lo aprendido</h2>
+      <form data-check>
+        <fieldset><legend>A las 17:30 el taller sigue revisando la pulsera. ¿Qué anotación deja un relevo más claro?</legend>
+          <label class="choice"><input type="radio" name="respuesta" value="a" required data-feedback="Que la recogida esté prevista para las 18:30 no confirma que la pieza esté lista."><span>R-204 lista para su recogida a las 18:30.</span></label>
+          <label class="choice"><input type="radio" name="respuesta" value="b" required data-correct data-feedback="La nota identifica la ficha, registra lo confirmado y asigna una nueva consulta con una hora concreta."><span>R-204 · 17:30. Sigue en revisión. Nora consultará de nuevo a las 18:00 y actualizará la ficha.</span></label>
+          <label class="choice"><input type="radio" name="respuesta" value="c" required data-feedback="Faltan la referencia, la persona que hará la consulta y el momento de revisarla."><span>El taller está con ello. Preguntar más tarde.</span></label>
+        </fieldset>
+        <button class="submit" type="submit" hidden>Comprobar respuesta</button><p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <p class="print-answer"><strong>Solución.</strong> La segunda nota recoge la referencia, el estado real, la responsable y la nueva hora de consulta.</p>
+      <noscript><details><summary>Ver solución</summary>La segunda nota recoge la referencia, el estado real, la responsable y la nueva hora de consulta.</details></noscript>
+    </section>
+  </main>
+  <footer class="shell">Te Quiero · Formación</footer>
+</body>
+</html>

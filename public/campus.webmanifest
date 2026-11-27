@@ -1,0 +1,15 @@
+{
+  "id": "/campus",
+  "name": "Te Quiero · Campus de formación",
+  "short_name": "Campus TQ",
+  "lang": "es",
+  "start_url": "/campus",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f9fb",
+  "theme_color": "#00557f",
+  "icons": [
+    { "src": "/marca/campus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/marca/campus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Conciliación de caja y cobros · Te Quiero Formación</title>
+  <link rel="stylesheet" href="../../marca/fuentes.css">
+  <link rel="stylesheet" href="./guia.css">
+  <script src="./guia.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header><div class="shell">
+    <img src="../../marca/logo.svg" width="174" height="33" alt="Te Quiero">
+    <button type="button" class="print-button" data-print hidden><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1"/></svg>Imprimir</button>
+  </div></header>
+  <div class="hero"><div class="shell">
+    <p class="eyebrow">Ejemplo didáctico con datos ficticios</p>
+    <h1>Conciliación de caja y cobros</h1><p class="lead">Sigue una diferencia de 27 € desde los totales del turno hasta el ticket que la explica.</p>
+    <nav class="jump" aria-label="Contenido de la guía"><a href="#pasos">Cómo hacerlo</a><a href="#caso">Caso resuelto</a><a href="#practica">Comprueba lo aprendido</a></nav>
+  </div></div>
+  <main class="shell" id="contenido" tabindex="-1">
+    <section id="pasos" aria-labelledby="pasos-titulo">
+      <h2 id="pasos-titulo">Cómo comparar los registros</h2>
+      <ol class="steps">
+        <li><h3>Delimita el turno.</h3><p>Usa tickets, recuento y justificantes del mismo intervalo. Anota aparte el fondo inicial de caja.</p></li>
+        <li><h3>Agrupa por medio de cobro.</h3><p>Suma los tickets de efectivo y de tarjeta por separado. En este ejercicio, el efectivo esperado es el fondo inicial más las ventas en efectivo. No hay otros movimientos.</p></li>
+        <li><h3>Vuelve a la operación.</h3><p>Si los totales difieren, compara las referencias y los importes de los justificantes con los tickets. Documenta la coincidencia o lo que falta por revisar.</p></li>
+      </ol>
+    </section>
+    <section id="caso" aria-labelledby="caso-titulo">
+      <h2 id="caso-titulo">Caso resuelto</h2>
+      <p>El turno parte de un fondo ficticio de 100 €. Al terminar hay 118 € en efectivo. El terminal muestra dos cobros de tarjeta, por un total de 59 €.</p>
+      <table><caption>Las tres ventas del ejercicio</caption>
+        <thead><tr><th scope="col">Ticket</th><th scope="col">Importe</th><th scope="col">Registro en tienda</th><th scope="col">Justificante del terminal</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">T-51</th><td>18 €</td><td>Efectivo</td><td>—</td></tr>
+          <tr><th scope="row">T-52</th><td>32 €</td><td>Tarjeta</td><td>T-52 · 32 €</td></tr>
+          <tr><th scope="row">T-53</th><td>27 €</td><td>Efectivo</td><td>T-53 · 27 €</td></tr>
+        </tbody>
+      </table>
+      <p>Según los tickets, se esperarían 145 € en caja (100 + 18 + 27) y 32 € en el terminal. El recuento queda 27 € por debajo de lo esperado, mientras que el terminal queda 27 € por encima.</p>
+      <div class="case-note"><h3>Qué explica la diferencia</h3>
+        <p>El justificante T-53 acredita un cobro con tarjeta de 27 €. La misma referencia figura como efectivo en el ticket. Al clasificarla como tarjeta en la hoja del ejercicio, se obtienen 118 € de efectivo y 59 € de tarjeta. La nota de revisión señala T-53 y ambos documentos.</p>
+      </div>
+    </section>
+    <section id="practica" aria-labelledby="practica-titulo">
+      <h2 id="practica-titulo">Comprueba lo aprendido</h2>
+      <form data-check>
+        <fieldset><legend>¿Qué dato permite atribuir la diferencia a T-53?</legend>
+          <label class="choice"><input type="radio" name="respuesta" value="a" required data-feedback="Las diferencias opuestas orientan la búsqueda, pero podrían proceder de varias operaciones."><span>Que ambas diferencias tengan el mismo importe.</span></label>
+          <label class="choice"><input type="radio" name="respuesta" value="b" required data-feedback="El fondo inicial sirve para calcular el efectivo esperado. No identifica un cobro concreto."><span>Que el turno empezara con un fondo de 100 €.</span></label>
+          <label class="choice"><input type="radio" name="respuesta" value="c" required data-correct data-feedback="Referencia e importe vinculan el justificante con el ticket y permiten comparar cómo quedó registrado el cobro."><span>Que el ticket y el justificante compartan la referencia T-53 y el importe de 27 €.</span></label>
+        </fieldset>
+        <button class="submit" type="submit" hidden>Comprobar respuesta</button><p class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <p class="print-answer"><strong>Solución.</strong> La coincidencia de referencia e importe entre el ticket T-53 y el justificante identifica el cobro que explica la diferencia.</p>
+      <noscript><details><summary>Ver solución</summary>La coincidencia de referencia e importe entre el ticket T-53 y el justificante identifica el cobro que explica la diferencia.</details></noscript>
+    </section>
+  </main>
+  <footer class="shell">Te Quiero · Formación</footer>
+</body>
+</html>

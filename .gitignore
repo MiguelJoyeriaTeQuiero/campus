@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.next-dev/
+.data/
+data/
+*.sqlite*
+.env*
+!.env.example
+*.log
+.verify-*/
+supabase/.temp/
