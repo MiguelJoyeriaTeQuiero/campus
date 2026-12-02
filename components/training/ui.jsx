@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const paths = {
+  gem:"m3 9 4-5h10l4 5-9 12z M3 9h18 M9 9l3 12 3-12-3-5z",
+  qr:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h4m-7 1v3h3m4-2v2",
+  appearance:"M4 6h7m5 0h4M4 12h2m5 0h9M4 18h10m5 0h1 M16 6a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0 M11 12a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0 M19 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0",
   broadcast:"M5 5a10 10 0 000 14 M19 5a10 10 0 010 14 M8 8a6 6 0 000 8 M16 8a6 6 0 010 8 M12 11a1 1 0 100 2 1 1 0 000-2",
   inicio:"M3 10l9-7 9 7v10H15v-6H9v6H3z",catalogo:"M3 4c3-1 6 0 9 2 3-2 6-3 9-2v14c-3-1-6 0-9 2-3-2-6-3-9-2z M12 6v14",
   convocatorias:"M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4", personas:"M3 21v-2a6 6 0 0112 0v2 M9 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7 M16 4a3.5 3.5 0 010 7 M17 14c3 0 4 3 4 6",

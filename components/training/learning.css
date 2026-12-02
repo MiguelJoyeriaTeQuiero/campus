@@ -13,6 +13,8 @@
 .learn-hero::before { right: -24%; bottom: -85%; transform: rotate(-10deg); background: linear-gradient(10deg, #d8eaf6, #f6fbfe 84%); }
 .learn-hero::after { left: -39%; bottom: -90%; transform: rotate(9deg); background: linear-gradient(6deg, #ddedf7, #f6fafd 84%); }
 .learn-hero-copy { min-width: 0; }
+.learn-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 22px; }
+.tx .learn-hero .learn-hero-actions .learn-primary { margin-top: 0; }
 .learn-section-label, .learn-feature-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #416373; }
 .tx .learn-hero h1 { margin: 12px 0 14px; font: 600 clamp(38px, 4.8vw, 76px)/1.035 var(--sans); letter-spacing: -.066em; color: #0c293c; text-wrap: balance; overflow-wrap: anywhere; }
 .learn-hero h1 em { color: #006793; font-style: normal; background: linear-gradient(112deg, #00557f, #007eaf 89%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }

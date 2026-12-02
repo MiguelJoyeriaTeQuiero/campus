@@ -1,0 +1,8 @@
+.mg-group-order { margin: 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--border); min-width: 0; }
+.mg-group-order legend { padding-inline-end: 10px; font-size: 15px; font-weight: 600; }
+.mg-group-order ol { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.mg-group-order li { display: flex; align-items: center; gap: 4px; }
+.mg-group-order label { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 0; }
+.mg-group-order label span { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; color: var(--mut); }
+.mg-group-order input { min-width: 0; width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: white; }
+.mg-group-order button:first-of-type svg { transform: rotate(180deg); }

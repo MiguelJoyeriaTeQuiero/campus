@@ -9,7 +9,9 @@ import { api, BoardArt, duration, Header, Icon, Loading, Note, phaseLabel } from
 
 export function Invitations({ user }) {
   return <><Header campus/><main className="g-container g-invitations">
-    <h1>Invitaciones a partidas</h1>
+    <div className="g-section-head"><h1>Invitaciones a partidas</h1>
+      <Link href="/campus/retos" className="g-btn g-ghost"><Icon name="flag" size={16}/> Retos por turnos</Link>
+    </div>
     <GameInvitationProvider key={user.id} user={user}><GameInvitationInbox/></GameInvitationProvider>
   </main></>;
 }
@@ -62,7 +64,9 @@ export function Hub({user}){
       <section className="g-hub-banner">
         <div className="g-container g-hub-intro">
           <div className="g-hub-copy"><h1>TQ <span>en directo.</span></h1><p>Invita al equipo a jugar o prueba las preguntas en un ensayo privado. Las partidas de equipo cuentan en los expedientes.</p>
-            <Link href="/directo/editar/nuevo" className="g-btn"><Icon name="plus" size={17}/>Crear cuestionario</Link>
+              <div className="g-actions"><Link href="/directo/editar/nuevo" className="g-btn"><Icon name="plus" size={17}/>Crear cuestionario</Link>
+                <Link href="/campus/retos" className="g-btn g-ghost"><Icon name="flag" size={16}/> Retos por turnos</Link>
+              </div>
           </div>
           <BoardArt/>
         </div>

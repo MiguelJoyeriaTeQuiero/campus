@@ -173,7 +173,8 @@ function Record({ person, data, edit, access }) {
     <Link className="people-link back" href="/campus/personas"><ControlIcon type="back"/> Todas las personas</Link>
     <section className="people-profile-hero">
       <div className="people-profile-heading"><ProfileStamp name={person.name}/><div><p className="people-eyebrow">Expediente formativo</p><h1>{person.name}</h1><p>{[person.position,person.center].filter(Boolean).join(" · ") || person.email}</p></div></div>
-      <div className="people-actions"><button className="people-btn secondary" onClick={edit}><ControlIcon type="edit"/>Editar ficha</button>{person.active !== false && <button className="people-btn secondary" onClick={access}><ControlIcon type="key"/>Configurar acceso</button>}</div>
+      <div className="people-actions"><button className="people-btn secondary" onClick={edit}><ControlIcon type="edit"/>Editar ficha</button>{person.active !== false && <button className="people-btn secondary" onClick={access}><ControlIcon type="key"/>Configurar acceso</button>}
+        <Link className="people-btn secondary" href={"/campus/validaciones?persona="+encodeURIComponent(person.id)}>Prácticas en tienda</Link></div>
     </section>
     <section className="people-metrics" aria-label="Resumen del expediente">
       <div><strong>{hoursFormat.format(hours)} h</strong><span>Horas acreditadas</span></div>

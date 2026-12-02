@@ -67,7 +67,7 @@ function createStore(call = rpc, selectedSpace = space) {
     const saved=await fetchState(section,room);
     return saved ? decode(saved.rows) : structuredClone(initial);
   }
-  async function update(section,initial,transform,room=null,answer=false) {
+  async function update(section,initial,transform,room=null,answer=false,includeHeader=false) {
     for (let attempt=0;attempt<14;attempt++) {
       const saved = await fetchState(section,room);
       const before = saved?.rows ?? [];
@@ -85,7 +85,9 @@ function createStore(call = rpc, selectedSpace = space) {
           throw Object.assign(new Error(decision==='closed'?'El tiempo de respuesta ha terminado.':'Tu respuesta ya está registrada.'),{status:409});
         }
       } else {
-        const ok=await call('tq_commit',{...base,p_room:room,p_votes:saved?.votes ?? 0,p_changes:changes,p_removed:removed});
+        // A catalog edit changes its header and one asset partition together.
+        // The global revision check still catches concurrent changes to either.
+        const ok=await call('tq_commit',{...base,p_room:includeHeader?null:room,p_votes:saved?.votes ?? 0,p_changes:changes,p_removed:removed});
         if (ok) return result;
       }
       await pause(Math.min(150,4*(attempt+1)**2) * (0.5+Math.random()));
@@ -93,6 +95,7 @@ function createStore(call = rpc, selectedSpace = space) {
     throw unavailable('La operación coincide con otros cambios. Vuelve a intentarlo.');
   }
   return {read,update,
+    updateWithHeader:(section,initial,room,transform)=>update(section,initial,transform,room,false,true),
     readActor:(section,token)=>call('tq_actor',{...inputs(section),p_token:token}),
     readRoom:(section,initial,room)=>read(section,initial,room),
     updateRoom:(section,initial,room,transform,answer)=>update(section,initial,transform,room,answer)

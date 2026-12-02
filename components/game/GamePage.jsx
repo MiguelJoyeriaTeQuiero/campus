@@ -5,6 +5,7 @@ import { Header } from './shared';
 import { Hub, Invitations } from './Hub';
 import Editor from './Editor';
 import Arena from './Arena';
+import { AppearanceProvider } from '../training/appearance-context';
 
 function Restricted() {
   return <><Header campus/><main className="g-container g-narrow"><div className="g-card g-pad">
@@ -35,5 +36,5 @@ export default function GamePage({path,user}){
   } else {
     content = <><Header campus/><main className="g-container g-narrow"><div className="g-card g-pad"><h1>Sala no disponible</h1><Link className="g-btn" href="/directo">{admin ? 'Volver a la biblioteca' : 'Ver mis invitaciones'}</Link></div></main></>;
   }
-  return <div className="tq-game">{content}</div>;
+  return <AppearanceProvider user={user} displayOnly><div className="tq-game">{content}</div></AppearanceProvider>;
 }

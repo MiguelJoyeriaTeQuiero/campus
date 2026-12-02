@@ -1,6 +1,27 @@
 'use strict';
 
-const { networkInterfaces } = require('node:os');
+const os = require('node:os');
+const loopbackHosts = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+function ipv4Addresses(externalOnly) {
+  const addresses = new Set();
+  for (const group of Object.values(os.networkInterfaces())) {
+    for (const nic of group || []) {
+      if (nic.family === 'IPv4' && !(externalOnly && nic.internal)) addresses.add(nic.address);
+    }
+  }
+  return addresses;
+}
+
+function demoShareOrigins(validatedUrl) {
+  if (process.env.TQ_DEMO !== '1' || process.env.TQ_LAN !== '1' || process.env.VERCEL) return;
+  const url = new URL(validatedUrl);
+  if (!loopbackHosts.has(url.hostname)) return;
+  return Array.from(ipv4Addresses(true), address => {
+    url.hostname = address;
+    return url.origin;
+  });
+}
 
 function statusError(status, message) {
   return Object.assign(new Error(message), { status });
@@ -12,13 +33,9 @@ function campusOrigin(scheme, host) {
   try { origin = new URL(scheme + '://' + host); }
   catch { throw statusError(400, 'Dirección del servidor no válida.'); }
   if (process.env.TQ_DEMO === '1') {
-    const local = new Set(['127.0.0.1', 'localhost', '[::1]']);
-    if (process.env.TQ_LAN === '1') {
-      for (const addresses of Object.values(networkInterfaces())) {
-        for (const nic of addresses || []) if (nic.family === 'IPv4') local.add(nic.address);
-      }
+    if (!loopbackHosts.has(origin.hostname) && !(process.env.TQ_LAN === '1' && ipv4Addresses(false).has(origin.hostname))) {
+      throw statusError(403, 'Usa la dirección local del campus.');
     }
-    if (!local.has(origin.hostname)) throw statusError(403, 'Usa la dirección local del campus.');
   }
   return origin.origin;
 }
@@ -34,4 +51,4 @@ function checkOrigin(request) {
   throw statusError(403, 'El origen de la solicitud no está permitido.');
 }
 
-module.exports = {campusOrigin, checkOrigin, statusError};
+module.exports = {campusOrigin, checkOrigin, demoShareOrigins, statusError};

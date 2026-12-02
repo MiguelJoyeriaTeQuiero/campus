@@ -1,0 +1,29 @@
+.eye-editor { display: grid; gap: clamp(16px,2.4vw,30px); max-width: 1000px; margin-inline: auto; }
+.eye-editor-form, .eye-editor-fields, .eye-editor-section, .eye-editor-footer, .eye-editor-audio, .eye-target { display: grid; min-width: 0; gap: 14px; }
+.eye-editor-fields { border: 0; padding: 0; margin: 0; gap: clamp(16px,2vw,24px); }
+.eye-editor-section h3 { font-size: 17px; }
+.eye-editor-section h3 small { font-size: .73em; color: var(--mut); margin-left: .35em; font-weight: 400; }
+.eye-editor-section > h2, .eye-editor-section h3, .eye-editor-section p { margin: 0; }
+.eye-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; }
+.eye-editor .eye-upload { cursor: pointer; position: relative; }
+.eye-upload input, .eye-editor-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; border:0; overflow:hidden; clip-path:inset(50%); }
+.eye-upload:focus-within { outline: 3px solid var(--tq-accent,var(--n)); outline-offset: 3px; }
+.eye-upload:has(input:disabled) { opacity: .6; cursor: wait; }
+.eye-view-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.eye-view-tabs button { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; gap: 9px; padding: 4px 11px 4px 4px; background: var(--surface,#fff); color: var(--ink); border: 1px solid var(--border); border-radius: 12px; }
+.eye-view-tabs button[aria-pressed=true] { border-color: var(--n); box-shadow: inset 0 0 0 1px var(--n); }
+.eye-view-tabs img { width:42px; height:36px; border-radius:7px; object-fit:cover; }
+.eye-view-tabs span { overflow-wrap: anywhere; }
+.eye-view-edit, .eye-target-tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 18px; align-items: start; }
+.eye-target, .eye-editor-audio { border-top: 1px solid var(--border); padding-top: 16px; }
+.eye-target .tx-field input[type=range] { padding: 0; accent-color: var(--n); min-height: 36px; }
+.eye-target-tools > button { grid-column: 1 / -1; justify-self: start; }
+.eye-editor-audio audio { width: 100%; max-width: 480px; }
+.eye-editor-conflict { display: grid; justify-items: start; gap: 8px; }
+.eye-editor-conflict p { margin: 0; }
+.eye-editor .eye-archive { margin-left: auto; }
+@media(max-width:600px) {
+  .eye-view-edit, .eye-target-tools { grid-template-columns: 1fr; }
+  .eye-editor .eye-archive { margin-left: 0; }
+  .eye-editor-form, .eye-editor-section { gap: 12px; }
+}

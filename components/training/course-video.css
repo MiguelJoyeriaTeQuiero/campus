@@ -14,6 +14,14 @@
 .mg-video.is-playing .mg-video-frame { flex: none; width: min(100%, 760px); background: #10191e; }
 .mg-video.is-playing video { object-fit: contain; }
 .mg-material-row:has(.mg-video) { align-items: center; }
+.mg-material-row[id] { scroll-margin-block-start: 90px; }
+.mg-material-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.mg-material-tools .tx-icon-button { width: 36px; height: 36px; }
+.mg-material-tools .tx-link { margin-inline-start: 6px; }
+.mg-material-tools .mg-up { transform: rotate(180deg); }
+.mg-progress-error { margin-block: 10px; font-size: 13px; color: var(--mut); }
+.mg-progress-error .tx-link { margin-inline-start: 6px; }
+.mg-video-open:disabled { cursor: progress; }
 @media (max-width: 550px) {
   .mg-material-row:has(.mg-video) { align-items: flex-start; }
   .mg-material-row > .mg-video { flex-basis: 100%; }

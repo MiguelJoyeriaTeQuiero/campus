@@ -4,6 +4,7 @@ import auth from '../../../server/auth.cjs';
 import database from '../../../server/store.cjs';
 import GamePage from '../../../components/game/GamePage';
 import './game.css';
+import '../../../components/training/appearance-theme.css';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

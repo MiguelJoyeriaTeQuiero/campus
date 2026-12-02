@@ -1,0 +1,38 @@
+.counter-desk { max-width: 1080px; margin-inline: auto; }
+.counter-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.counter-filters .tx-search { flex: 1 1 300px; }
+.counter-filters .tx-check { font-size: 13px; }
+.counter-list { margin: 18px 0 0; padding: 0; list-style: none; }
+.counter-list li + li { border-top: 1px solid var(--border); }
+.counter-list a { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 13px; min-height: 74px; padding: 12px 3px; text-decoration: none; }
+.counter-list a i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--n); background: #eaf5fa; }
+.counter-list a strong,.counter-list a small { display: block; overflow-wrap: anywhere; }
+.counter-list a strong { font: 600 clamp(15px,1.3vw,18px)/1.4 var(--sans); color: var(--ink); }
+.counter-list a small,.counter-meta { color: var(--mut); font-size: 13px; line-height: 1.55; }
+.counter-list a small { margin-top: 3px; }
+.counter-list a > .tx-icon { color: var(--n); }
+.counter-list a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.counter-sheet { max-width: 880px; margin-inline: auto; }
+.counter-sheet-head { border-bottom: 1px solid var(--border); padding-bottom: clamp(16px,2.1vw,26px); }
+.counter-sheet-head .counter-meta { margin: 0 0 7px; }
+.tx .counter-sheet-head h1 { margin: 0; font: 600 clamp(27px,3vw,42px)/1.13 var(--sans); letter-spacing: -.042em; color: var(--ink); overflow-wrap: anywhere; }
+.counter-sheet-head .tx-actions { margin-top: 15px; }
+.counter-sheet .tx-link { min-height: 42px; }
+.counter-sheet .counter-steps { padding: 0; margin: 0; }
+.counter-steps li { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: start; gap: 14px; padding-block: 16px; }
+.counter-steps li + li { border-top: 1px solid var(--border); }
+.counter-steps li span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: var(--n); background: #e9f4f9; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.counter-steps li p { margin: 2px 0 0; max-width: 70ch; white-space: pre-line; overflow-wrap: anywhere; font-size: clamp(15px,1.2vw,17px); line-height: 1.6; }
+.counter-steps-editor { min-width: 0; margin: 0; padding: 11px 0 0; border: 0; display: grid; gap: 10px; }
+.counter-steps-editor legend { padding: 0; font-weight: 600; }
+.counter-steps-editor > .tx-link { justify-self: start; }
+.counter-edit-step { display: flex; align-items: center; gap: 8px; }
+.counter-edit-step .tx-field { flex: 1 1 auto; }
+.counter-edit-step .tx-icon-button { flex: none; }
+.counter-directory .tx-empty { margin-top: 17px; }
+@media (max-width: 500px) {
+  .counter-filters .tx-search { flex-basis: 100%; }
+  .counter-steps li { gap: 10px; padding-block: 13px; }
+  .counter-list a { gap: 9px; }
+  .counter-list a i { width: 33px; height: 33px; }
+}

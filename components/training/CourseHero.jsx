@@ -4,7 +4,7 @@ import {useEffect,useState} from "react";
 import {Button,ErrorBox,Field,Modal,useAction} from "./ui";
 import "./course-cover.css";
 
-async function prepareCover(file) {
+export async function prepareCover(file) {
   if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw Error("Elige una imagen JPG, PNG o WebP.");
   if (!file.size || file.size>25*1024*1024) throw Error("La foto debe tener contenido y pesar como máximo 25 MB.");
   const url=URL.createObjectURL(file);

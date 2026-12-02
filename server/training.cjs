@@ -249,9 +249,19 @@ function snapshot(state, actor) {
     prototypeDemo: state.prototypeSample === 1 || (process.env.TQ_DEMO === '1' && process.env.TQ_DEMO_DATA === 'prototipo'),
     me:admin ? null : visiblePeople[0],
     people:visiblePeople,
-    courses:state.courses.filter(c => admin || c.active || myCourses.has(c.id) || relevantCourses.has(c.id)).map(c=>({
-      ...c, ...(c.materials && {materials:admin ? c.materials : c.materials.filter(item=>!item.hidden)}), hasPractice:hasPractice(c)
-    })),
+    courses:state.courses.filter(c => admin || c.active || myCourses.has(c.id) || relevantCourses.has(c.id)).map(c=>{
+      const course={...c,hasPractice:hasPractice(c)};
+      if (admin) return course;
+      if (c.materials) course.materials=c.materials.filter(item=>!item.hidden);
+      if (c.lessonGroups || c.materialOrder) {
+        const available=new Set((course.materials || []).map(item=>item.id));
+        if (c.contentUrl) available.add('@principal');
+        if (course.hasPractice && myCourses.has(c.id)) available.add('@practica');
+        if (c.materialOrder) course.materialOrder=c.materialOrder.filter(id=>available.has(id));
+        if (c.lessonGroups) course.lessonGroups=c.lessonGroups.map(g=>({...g,ids:g.ids.filter(id=>available.has(id))})).filter(g=>g.ids.length);
+      }
+      return course;
+    }),
     editions, enrollments,
     requests:state.requests.filter(x => admin || x.personId === me.id),
     pathways:relevant.map(p=>admin?p:{...p,completed:p.courseIds.filter(id=>completed.has(id)).length,total:p.courseIds.length})
@@ -281,7 +291,13 @@ function savePerson(state, id, body) {
   const person = {...current,...data};
   if (Object.hasOwn(body,'systemAccess')) person.systemAccess=boolean(body.systemAccess,'Acceso a sistemas');
   setPosition(state.careerPlan,person,body,today());
-  if (current) return Object.assign(current,person);
+  if (current) {
+    // A transfer or a deactivation ends the appointment, even if the person later returns.
+    if (state.validationReviewers && (current.center!==person.center || !person.active)) {
+      state.validationReviewers=state.validationReviewers.filter(r=>r.personId!==person.id);
+    }
+    return Object.assign(current,person);
+  }
   person.id=key('persona');
   state.people.push(person);
   return person;
@@ -490,9 +506,33 @@ async function readTraining(store) {
   if (state?.demoTrainingVersion>=DEMO_VERSION) return state;
   return store.update('training',seedState(),installDemo);
 }
-async function visibleCourse(store,actor,courseId) {
+function updateTraining(store,change) {
+  return store.update('training',seedState(),state=>{
+    installDemo(state);
+    return change(state);
+  });
+}
+async function visibleCourses(store,actor) {
   const state = await readTraining(store);
-  return record(snapshot(state,actor).courses,courseId,'Curso');
+  return snapshot(state,actor).courses;
+}
+async function visibleCourse(store,actor,courseId) {
+  return record(await visibleCourses(store,actor),courseId,'Curso');
+}
+async function moveCourseLesson(store,courseId,materialId,direction,expectedOrder) {
+  const {courseLessonOrder,moveLesson}=require('./course-lessons.cjs');
+  const sameOrder=(a,b)=>a.length===b.length && a.every((id,i)=>id===b[i]);
+  return store.update('training',seedState(),state=>{
+    const course=record(state.courses,courseId,'Curso');
+    const order=courseLessonOrder({...course,hasPractice:hasPractice(course)});
+    if (!order.includes(materialId)) fail(404,'El contenido ya no está disponible.');
+    if (expectedOrder && !sameOrder(expectedOrder,order)) {
+      if (expectedOrder.includes(materialId) && sameOrder(moveLesson(expectedOrder,course.lessonGroups,materialId,direction),order)) return {order};
+      fail(409,'El orden ha cambiado. Revisa las lecciones y vuelve a intentarlo.');
+    }
+    course.materialOrder=moveLesson(order,course.lessonGroups,materialId,direction);
+    return {order:course.materialOrder};
+  });
 }
 async function handleMaterials({method,parts,body,actor,store,files}) {
   const [,courseId,,action] = parts;
@@ -552,8 +592,7 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   const selfRequest = method==='POST' && parts.length===1 && collection==='requests';
   const selfPractice = method==='POST' && parts.length===3 && collection==='practice';
   if (!selfRequest && !selfPractice && actor.role !== 'admin') fail(403,'Esta acción requiere el perfil de Personas.');
-  return store.update('training',seedState(),state=>{
-    installDemo(state);
+  return updateTraining(store,state=>{
     if (selfPractice) return practice(state,actor,id,action,payload);
     if (selfRequest) return requestCourse(state,actor,payload);
     if (Object.hasOwn(saves,collection)) {
@@ -575,6 +614,6 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   });
 }
 
-module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse };
+module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse, visibleCourses, moveCourseLesson, readTraining, updateTraining, actorPerson, hasPractice };
 
 

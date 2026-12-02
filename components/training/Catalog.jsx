@@ -57,7 +57,7 @@ function CourseCard({course}) {
   </Link>;
 }
 
-export function Catalog({data,route,mutate,notice,admin}) {
+export function Catalog({data,route,mutate,notice,admin,refresh}) {
   const router=useRouter();
   const [q,setQ]=useState(""), [filter,setFilter]=useState(""), [form,setForm]=useState(null), [mode,setMode]=useState("");
   const [archives,setArchives]=useState(false);
@@ -88,7 +88,7 @@ export function Catalog({data,route,mutate,notice,admin}) {
         {own&&course.hasPractice && <Link className="tx-button" href={txHref("practica/"+course.id)}>Abrir cuaderno de prácticas <Icon name="arrow" size={16}/></Link>}
       </>}
     </CourseHero>
-    <CourseMaterials course={course} admin={admin} mutate={mutate} notice={notice}/>
+    <CourseMaterials key={course.id} course={course} admin={admin} enrolled={Boolean(own)} accountId={data.me?.id} mutate={mutate} notice={notice} refresh={refresh}/>
     <div className="tx-columns">
       <section className="tx-panel"><h2>Convocatorias</h2>
         {editions.length ? editions.map(e=><Link key={e.id} className="tx-list-row" href={txHref("convocatorias/"+e.id)}>

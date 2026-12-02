@@ -11,12 +11,21 @@ import { Editions } from "../../../components/training/Editions";
 import { Dashboard, MyRecord } from "../../../components/training/Home";
 import { People, Requests } from "../../../components/training/People";
 import { Practice } from "../../../components/training/Practice";
+import { CounterDesk } from "../../../components/training/CounterDesk";
+import { WeeklyChallenges } from "../../../components/training/WeeklyChallenges";
+import { JewelerEye } from "../../../components/training/JewelerEye";
+import { StoreValidation } from "../../../components/training/StoreValidation";
+import { AppearanceProvider } from "../../../components/training/appearance-context";
+import { AppearanceEditor } from "../../../components/training/AppearanceEditor";
 import { Empty, Button, ErrorBox, txHref } from "../../../components/training/ui";
 import "./campus.css";
+import "../../../components/training/appearance-theme.css";
 
 const views = {
   "": Dashboard, catalogo: Catalog, convocatorias: Editions, camino: Pathways,
-  personas: People, solicitudes: Requests, practica: Practice, expediente: MyRecord,
+  personas: People, solicitudes: Requests, practica: Practice, expediente: MyRecord, mostrador: CounterDesk, retos: WeeklyChallenges,
+  validaciones: StoreValidation, cuenta: AppearanceEditor,
+  "ojo-de-joyera": JewelerEye,
 };
 
 export default function Campus() {
@@ -89,11 +98,12 @@ export default function Campus() {
   }
 
   const admin = user?.role === "admin";
-  const allowed = section === "practica" || sectionsFor(user?.role).some(([path]) => path === section);
+  const personalAccount=section==="cuenta" && user?.role==="employee" && (route.length===1 || (route.length===2 && route[1]==="apariencia"));
+  const allowed = personalAccount || ["practica","retos","validaciones","ojo-de-joyera"].includes(section) || sectionsFor(user?.role).some(([path]) => path === section);
   const View = allowed ? views[section] : null;
-  const props = { data, admin, user, route, navigate: path => router.push(txHref(path)), mutate, notice };
+  const props = { data, admin, user, route, navigate: path => router.push(txHref(path)), mutate, notice, refresh:load };
 
-  return <GameInvitationProvider key={user?.id || "anon"} user={user}><div className="tx">
+  return <AppearanceProvider user={user}><GameInvitationProvider key={user?.id || "anon"} user={user}><div className="tx">
     <a href="#tx-main" className="tx-skip">Saltar al contenido</a>
     <CampusHeader user={user} section={section} pathname={pathname} onLogout={logout} logging={logging} notice={notice}/>
     <main className="tx-main" id="tx-main" tabIndex={-1}>
@@ -103,5 +113,5 @@ export default function Campus() {
         : <Empty title="Página no disponible"><Link className="tx-link" href="/campus">Volver al inicio</Link></Empty>}
     </main>
     <div className={"tx-toast " + (toast ? "on" : "")} aria-live="polite" role="status">{toast}</div>
-  </div></GameInvitationProvider>;
+  </div></GameInvitationProvider></AppearanceProvider>;
 }

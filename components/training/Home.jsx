@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { dateLabel, durationLabel, Empty, EnrollmentStatus, Icon, Intro, money, Status, txHref } from "./ui";
+import { dateLabel, durationLabel, Empty, EnrollmentStatus, Icon, money, Status, txHref } from "./ui";
 import { CareerRecord } from "./CareerRecord";
 import { GameHistory } from "./GameHistory";
 import { DateTile } from "./Editions";
+import {materialAnchor,useCourseProgress,videoTime} from "./course-progress";
+import {useAppearance} from "./appearance-context";
+import {coverStyle,getEarnedBadges,sectionChoices,shortcutLink} from "./appearance-options";
+import {AwardMedal} from "./AwardMedal";
+import {Picture} from "./ProfilePicture";
 import "./learning.css";
+import "./personal-home.css";
 
 function ActionRow({ href, icon, title, detail }) {
   return <Link className="learn-action" href={href}>
@@ -44,6 +50,21 @@ function FeaturedPath({ path }) {
   </Link>;
 }
 
+function ContinueVideo({item}) {
+  const id=encodeURIComponent(item.materialId);
+  const href=txHref("catalogo/"+encodeURIComponent(item.courseId))+"?material="+id+"#"+encodeURIComponent(materialAnchor(item.materialId));
+  return <Link className="learn-feature" href={href}>
+    <small className="learn-feature-label"><Icon name="play" size={16}/>Continuar donde lo dejé</small>
+    <strong>{item.title}</strong>
+    <span className="learn-feature-meta">{item.courseTitle}</span>
+    <div className="learn-path-progress">
+      <progress value={item.seconds} max={item.duration} aria-label="Progreso del vídeo"/>
+      <span>{videoTime(item.seconds)} de {videoTime(item.duration)}</span>
+    </div>
+    <span className="learn-feature-link">Continuar <Icon name="arrow" size={16}/></span>
+  </Link>;
+}
+
 function LiveLink({ admin }) {
   return <Link className="learn-live" href="/directo">
     <span className="learn-game-mark" aria-hidden="true"><i /><i /><i /><i /></span>
@@ -52,7 +73,72 @@ function LiveLink({ admin }) {
   </Link>;
 }
 
+function AgendaPanel({agenda,admin=false}) {
+  return <section className="tx-panel learn-panel personal-agenda">
+    <div className="learn-panel-head"><h2>{admin ? "Calendario del plan" : "Mis próximas sesiones"}</h2><Link className="tx-link" href={txHref("convocatorias")}>Ver calendario <Icon name="arrow" size={16}/></Link></div>
+    {agenda.length ? <ul className="learn-list">{agenda.slice(0,4).map(edition=>
+      <li key={edition.id}><Link href={txHref("convocatorias/"+edition.id)} className="learn-session">
+        <DateTile date={edition.startDate} precision={edition.startPrecision}/><span><b>{edition.title}</b><small>{[edition.center,edition.trainer].filter(Boolean).join(" · ")}</small></span><Status value={edition.status}/>
+      </Link></li>
+    )}</ul> : <Empty title="Sin próximas sesiones">{admin ? "Las convocatorias programadas aparecerán aquí." : "Las fechas de tus próximas convocatorias aparecerán aquí."}</Empty>}
+  </section>;
+}
+
+function LearningLink({icon,title,detail,action,route}) {
+  return <Link className="learn-feature personal-learning-link" href={txHref(route)}>
+    <span className="personal-block-symbol"><Icon name={icon} size={21}/></span>
+    <strong>{title}</strong><span className="learn-feature-meta">{detail}</span>
+    <span className="learn-feature-link">{action}<Icon name="arrow" size={16}/></span>
+  </Link>;
+}
+
+function StudentBlock({type,unfinished,progress,path,agenda}) {
+  switch (type) {
+    case "continue":
+      if (unfinished) return <ContinueVideo item={unfinished}/>;
+      if (progress.loading || progress.error) return <section className="tx-panel learn-panel">
+        <div className="learn-panel-head"><h2>Continuar donde lo dejé</h2></div>
+        {progress.error ? <div className="mg-progress-error" role="status">No se pudo recuperar el progreso. <button className="tx-link" onClick={progress.retry}>Reintentar</button></div> :
+          <p className="tx-quiet" role="status">Cargando tu progreso…</p>}
+      </section>;
+      return <LearningLink icon="play" title="Continuar donde lo dejé" detail="Cuando empieces un vídeo, podrás retomarlo aquí." action="Explorar el catálogo" route="catalogo"/>;
+    case "counter":
+      return <LearningLink icon="store" title="Modo mostrador" detail="Consulta los pasos de una operación durante tu turno." action="Buscar procedimiento" route="mostrador"/>;
+    case "sessions":
+      return <AgendaPanel agenda={agenda}/>;
+    case "path":
+      return path ? <FeaturedPath path={path}/> :
+        <LearningLink icon="camino" title="Mi camino" detail="Consulta los itinerarios de tu puesto." action="Ver mi camino" route="camino"/>;
+    case "challenges":
+      return <LearningLink icon="directo" title="Retos por turnos" detail="Responde al reto o repasa tus respuestas." action="Ver los retos" route="retos"/>;
+    case "practice":
+      return <LearningLink icon="checklist" title="Validación en tienda" detail="Consulta las prácticas y observaciones de tu tienda." action="Ver prácticas" route="validaciones"/>;
+    default:
+      return null;
+  }
+}
+
+function PersonalCover({preferences,customCover}) {
+  if (preferences.cover==="wave") return null;
+  return <span aria-hidden="true" className="personal-cover-art" style={coverStyle(preferences,customCover)}/>;
+}
+
+function StudentShortcuts({shortcuts,procedures}) {
+  const links=shortcuts.flatMap(shortcut=>{
+    const item=shortcut.type==="section" ? sectionChoices.find(s=>s.id===shortcut.id) : procedures.find(p=>p.id===shortcut.id);
+    if (!item) return [];
+    return [{href:shortcutLink(shortcut),label:shortcut.type==="section"?item.label:item.title,icon:shortcut.type==="section"?item.icon:"checklist"}];
+  });
+  if (!links.length) return null;
+  return <nav className="personal-shortcuts" aria-label="Mis accesos rápidos">
+    {links.map(({href,label,icon})=><Link key={href} href={href}><Icon name={icon || "arrow"} size={15}/><span>{label}</span></Link>)}
+  </nav>;
+}
+
 export function Dashboard({ data, admin, user }) {
+  const {preferences,customCover,procedures}=useAppearance();
+  const progress=useCourseProgress(!admin);
+  const unfinished=progress.items?.find(item=>!item.completed && item.seconds>0);
   const mine = data.enrollments.filter(row => row.personId === data.me?.id);
   const assigned = new Set(mine.map(row => row.editionId));
   const open = data.editions.filter(e => e.status !== "closed" && (admin || assigned.has(e.id)))
@@ -84,19 +170,25 @@ export function Dashboard({ data, admin, user }) {
 
   else if (officialPath) action = {label:"Ver mi formación asignada",route:"camino",icon:"camino"};
 
-  const actionCard = admin ? (featured && <FeaturedSession edition={featured} />) : (path && <FeaturedPath path={path} />);
+  const [firstBlock,...otherBlocks]=preferences.homeOrder;
+  const blockProps={unfinished,progress,path,agenda};
+  const actionCard = admin ? (featured && <FeaturedSession edition={featured}/>) :
+    <div className="personal-hero-lead" data-home-block={firstBlock}><StudentBlock type={firstBlock} {...blockProps}/></div>;
   const adminDescription = courses.length ? "Organiza las sesiones del equipo y revisa las tareas que necesitan tu atención." : "Empieza por el catálogo. Desde cada curso podrás programar sesiones e inscribir a tu equipo.";
   const when = featured?.status === "active" ? "Hasta el " + dateLabel(featured.endDate, true, featured.endPrecision) : dateLabel(featured?.startDate, true, featured?.startPrecision);
   const employeeDescription = featured ? [featured.title, featured.center, when].filter(Boolean).join(" · ") : officialPath ? `Tienes ${officialPath.total-officialPath.completed} formaciones pendientes en tu itinerario.` : "Explora el catálogo y solicita la formación que encaje con tu puesto.";
 
   return <div className="learn-home">
-    <header className={"learn-hero" + (actionCard ? " learn-hero-split" : "")}>
+    <header className={"learn-hero" + (actionCard ? " learn-hero-split" : "") + (!admin && preferences.cover!=="wave" ? " personal-photo-hero" : "")}>
+      {!admin && <PersonalCover preferences={preferences} customCover={customCover}/>}
       <div className="learn-hero-copy">
         <span className="learn-section-label">{admin ? "Departamento de Personas" : "Mi aprendizaje"}{(data.prototypeDemo || data.me?.prototypeLearner) && " · Datos del prototipo"}</span>
         <h1>{admin ? <>Plan de <em>formación.</em></> : <>Hola, <em>{name}.</em></>}</h1>
         {!admin && featured && <span className="learn-course-label">{featured.status === "active" ? "Tu formación en curso" : "Tu próxima formación"}</span>}
         <p>{admin ? adminDescription : employeeDescription}</p>
-        <Link className="tx-button learn-primary" href={txHref(action.route)}>{action.label} <Icon name={action.icon} size={17} /></Link>
+        <div className="learn-hero-actions"><Link className="tx-button learn-primary" href={txHref(action.route)}>{action.label} <Icon name={action.icon} size={17} /></Link>
+        </div>
+        {!admin && <StudentShortcuts shortcuts={preferences.shortcuts} procedures={procedures || []}/>}
       </div>
       {actionCard}
     </header>
@@ -111,31 +203,35 @@ export function Dashboard({ data, admin, user }) {
       [pending.length, "Solicitudes pendientes"], [accreditedHours.toLocaleString("es-ES") + " h", "Horas acreditadas"]
     ]} />
 
-    <div className="learn-grid">
-      <section className="tx-panel learn-panel">
-        <div className="learn-panel-head"><h2>{admin ? "Calendario del plan" : "Mis próximas sesiones"}</h2><Link className="tx-link" href={txHref("convocatorias")}>Ver calendario <Icon name="arrow" size={16} /></Link></div>
-        {agenda.length ? <ul className="learn-list">{agenda.slice(0, 4).map(e =>
-          <li key={e.id}><Link href={txHref("convocatorias/" + e.id)} className="learn-session">
-            <DateTile date={e.startDate} precision={e.startPrecision} /><span><b>{e.title}</b><small>{[e.center, e.trainer].filter(Boolean).join(" · ")}</small></span><Status value={e.status} />
-          </Link></li>
-        )}</ul> : <Empty title="Sin próximas sesiones">{admin ? "Las convocatorias programadas aparecerán aquí." : "Las fechas de tus próximas convocatorias aparecerán aquí."}</Empty>}
-      </section>
+    {admin ? <div className="learn-grid">
+      <AgendaPanel agenda={agenda} admin/>
       <div className="learn-side">
         <section className="tx-panel learn-panel">
-          <div className="learn-panel-head"><h2>{admin ? "Gestión del equipo" : "Mi espacio"}</h2></div>
-          {admin ? <>
+          <div className="learn-panel-head"><h2>Gestión del equipo</h2></div>
             <ActionRow href={txHref("solicitudes")} icon="solicitudes" title="Revisar solicitudes" detail={pending.length === 0 ? "Todo al día" : pending.length === 1 ? "1 solicitud pendiente" : pending.length + " solicitudes pendientes"} />
             {overdue.length > 0 && <ActionRow href={txHref("convocatorias/" + overdue[0].id)} icon="checklist" title="Cerrar convocatorias" detail={overdue.length === 1 ? "1 sesión ha llegado a su fecha de fin" : overdue.length + " sesiones han llegado a su fecha de fin"} />}
             <ActionRow href={txHref("personas")} icon="personas" title="Gestionar plantilla" detail="Altas, accesos y expedientes" />
             <ActionRow href="/acceso" icon="camino" title="Acceso de estudiante" detail="Entrar con otra cuenta" />
-          </> : <>
-            <ActionRow href={txHref("camino")} icon="camino" title="Mi camino" detail={data.me?.level || "Itinerarios de mi puesto"} />
-            <ActionRow href={txHref("expediente")} icon="award" title="Mi expediente" detail="Acreditaciones y solicitudes" />
-          </>}
+          <ActionRow href={txHref("retos")} icon="directo" title="Retos por turnos" detail="Publicar un reto y consultar resultados"/>
+          <ActionRow href={txHref("ojo-de-joyera")} icon="gem" title="Ojo de joyera" detail="Preparar piezas de práctica y sus etiquetas QR"/>
+          <ActionRow href={txHref("validaciones")} icon="checklist" title="Validación en tienda" detail="Configurar prácticas y ver el seguimiento por centro"/>
         </section>
         <LiveLink admin={admin} />
       </div>
-    </div>
+    </div> : <>
+      <Link className="eye-home-invite" href={txHref("ojo-de-joyera")}>
+        <img src="/fotos/mesa-taller.webp" alt="" width="180" height="112"/>
+        <div><h2>Ojo de joyera</h2><p>Amplía la pieza, señala el detalle y compáralo con la marca del taller.</p></div>
+        <span>Examinar piezas <Icon name="arrow" size={17}/></span>
+      </Link>
+      <div className="personal-home-grid">
+        {otherBlocks.map(type=><div className="personal-home-block" data-home-block={type} key={type}><StudentBlock type={type} {...blockProps}/></div>)}
+      </div>
+      <div className="personal-more">
+        <Link className="learn-live" href={txHref("expediente")}><span className="learn-icon"><Icon name="award" size={20}/></span><span><b>Mi expediente</b><small>Acreditaciones y solicitudes</small></span><Icon name="arrow" size={18}/></Link>
+        <LiveLink admin={false}/>
+      </div>
+    </>}
     {recommended.length > 0 && <section className="tx-panel learn-panel learn-recommended">
       <div className="learn-panel-head"><h2>Pensadas para ti</h2><Link className="tx-link" href={txHref("catalogo")}>Ver catálogo <Icon name="arrow" size={16}/></Link></div>
       <div className="learn-recommendations">{recommended.map(({course, source}) =>
@@ -151,7 +247,43 @@ const recommendationImages = {
   inventarios: "/fotos/mesa-taller.webp", "proto-tie-003": "/fotos/joya-oro.webp", "proto-tra-020": "/fotos/vitrina.webp",
 };
 
+function StudentRecordHeader({person,preferences,customCover,profileImage,favorite}) {
+  const initials=(person?.name || "").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
+  return <header className={"learn-hero personal-record-hero"+(preferences.cover!=="wave"?" personal-photo-hero":"")}>
+    <PersonalCover preferences={preferences} customCover={customCover}/>
+    <div className="personal-record-identity">
+      <div className="personal-avatar-wrap">
+        <span className="personal-avatar" aria-hidden="true"><Picture image={profileImage} initials={initials}/></span>
+        {favorite && <span className="personal-avatar-badge" role="img" aria-label={"Insignia favorita, "+favorite.title} title={favorite.title}><AwardMedal title={favorite.title}/></span>}
+      </div>
+      <div className="learn-hero-copy">
+        {person?.center && <span className="learn-section-label">{person.center}</span>}
+        <h1>Mi expediente</h1>
+        <p>{[person?.name,person?.position,person?.level].filter(Boolean).join(" · ")}</p>
+      </div>
+    </div>
+    <Link className="tx-button light personal-appearance-link" href={txHref("cuenta/apariencia")}><Icon name="edit" size={16}/> Apariencia</Link>
+  </header>;
+}
+
+function BadgeDisplay({badges,favorite}) {
+  if (!badges.length) return null;
+  return <section className="tx-panel personal-showcase">
+    <div className="learn-panel-head"><h2>Mi vitrina</h2><Link className="tx-link" href={txHref("cuenta/apariencia")}>Elegir insignias <Icon name="arrow" size={16}/></Link></div>
+    <ul className="personal-showcase-list">
+      {badges.map(badge=><li key={badge.id}><AwardMedal title={badge.title}/><div>
+        <h3>{badge.title}</h3>{badge.description && <p>{badge.description}</p>}
+        {favorite?.id===badge.id && <small><Icon name="award" size={14}/> Mi favorita</small>}
+      </div></li>)}
+    </ul>
+  </section>;
+}
+
 export function MyRecord({ data }) {
+  const {preferences,customCover,profileImage}=useAppearance();
+  const earned=getEarnedBadges(data.me);
+  const featuredBadges=preferences.featuredBadges.map(id=>earned.find(badge=>badge.id===id)).filter(Boolean);
+  const favorite=earned.find(badge=>badge.id===preferences.favoriteBadge);
   const mine = data.enrollments.filter(r => r.personId === data.me?.id);
   const requests = data.requests.filter(r => r.personId === data.me?.id);
   const editions = new Map(data.editions.map(e => [e.id, e]));
@@ -160,11 +292,12 @@ export function MyRecord({ data }) {
     .sort((a, b) => (b.edition?.startDate || "").localeCompare(a.edition?.startDate || ""));
 
   return <div className="learn-record">
-    <Intro eyebrow={data.me?.center} title="Mi expediente" description={[data.me?.name, data.me?.position, data.me?.level].filter(Boolean).join(" · ")} />
+    <StudentRecordHeader person={data.me} preferences={preferences} customCover={customCover} profileImage={profileImage} favorite={favorite}/>
+    <BadgeDisplay badges={featuredBadges} favorite={favorite}/>
     {data.me?.prototypeLearner && <p className="learn-sample-note">Este expediente incluye acreditaciones y solicitudes de ejemplo del itinerario de tienda.</p>}
     <div className="learn-grid">
       <section className="tx-panel learn-panel">
-        <div className="learn-panel-head"><h2>Historial de formación</h2></div>
+        <div className="learn-panel-head"><h2>Historial de formación</h2><Link className="tx-link" href={txHref("validaciones")}>Mis prácticas en tienda <Icon name="arrow" size={16}/></Link></div>
         {rows.length ? <ul className="learn-list">{rows.map(({ row, course, edition }) =>
           <li key={row.id}><Link className="learn-session" href={txHref("catalogo/" + row.courseId)}>
             <span className="learn-icon"><Icon name={row.accredited ? "award" : "catalogo"} size={19} /></span>

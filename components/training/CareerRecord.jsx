@@ -31,7 +31,9 @@ export function CareerRecord({ person, courses }) {
       <ul className="career-awards">
         {career.awards.map(([title, detail]) => <li className="career-award" key={title}>
           <AwardMedal title={title}/>
-          <div><h3>{title}</h3>{detail && <p>{detail}</p>}</div>
+          <div><h3>{title}</h3>{detail && <p>{detail}</p>}
+            {title==="Ojo de joyera" && <Link className="tx-link" href={txHref("ojo-de-joyera")}>Examinar las piezas <Icon name="arrow" size={14}/></Link>}
+          </div>
         </li>)}
       </ul>
     </CareerSection>}

@@ -3,6 +3,7 @@
 // The web and API use domain objects. PostgreSQL stores one row per entity,
 // with the original array order and any fields from earlier campus versions.
 const trainingLists = ['people','courses','editions','enrollments','requests','pathways','practiceRecords'];
+const validationLists = {validationTemplates:'courseId',validationReviewers:'personId',validationReviews:'id'};
 const roomKey = room => String(room.id ?? room.pin);
 const keyOf = row => JSON.stringify([row.kind, row.parent, row.id]);
 
@@ -27,6 +28,7 @@ function encode(section, state) {
     for (const name of trainingLists) {
       list(name, name, name === 'practiceRecords' ? row => JSON.stringify([row.personId,row.courseId]) : undefined);
     }
+    for (const [name,id] of Object.entries(validationLists)) list(name,name,row=>row[id]);
   } else if (section === 'game' || section === 'game-rehearsals') {
     list('quizzes', 'quizzes');
     header.sessions = [];
@@ -47,6 +49,22 @@ function encode(section, state) {
     dictionary('attempts','attempts');
   } else if (section === 'web-push-devices') {
     dictionary('devices','devices');
+  } else if (section.startsWith('learning-progress:')) {
+    list('items','videoProgress',item=>JSON.stringify([item.courseId,item.materialId]));
+  } else if (section.startsWith('student-appearance:')) {
+    // Keep compact display reads and changes to other preferences independent of the photo.
+    header.customCover = null;
+    if (state.customCover) put('appearanceCover','cover',state.customCover);
+  } else if (section === 'counter-procedures') {
+    list('procedures','procedures');
+  } else if (section === 'jeweler-eye') {
+    header.media=[];
+    header.learners=[];
+    for (const media of state.media) put('eyeMedia',media.id,media,0,'case:'+media.id);
+    for (const learner of state.learners) put('eyeLearner',learner.id,learner,0,'person:'+learner.id);
+  } else if (section === 'weekly-challenges') {
+    list('challenges','challenges');
+    list('attempts','weeklyAttempt',attempt=>JSON.stringify([attempt.challengeId,attempt.personId]));
   }
   put('header', '', header);
   return rows;
@@ -63,8 +81,20 @@ function decode(rows) {
       const room = {...row.payload, players:[], rounds:[]};
       rooms.set(row.id,room);
       state.sessions.push(room);
-    } else if (trainingLists.includes(row.kind) || row.kind === 'quizzes') {
+    } else if (trainingLists.includes(row.kind) || Object.hasOwn(validationLists,row.kind) || row.kind === 'quizzes' || row.kind === 'procedures') {
       state[row.kind].push(row.payload);
+    } else if (row.kind === 'videoProgress') {
+      state.items.push(row.payload);
+    } else if (row.kind === 'appearanceCover') {
+      state.customCover = row.payload;
+    } else if (row.kind === 'eyeMedia') {
+      state.media.push(row.payload);
+    } else if (row.kind === 'eyeLearner') {
+      state.learners.push(row.payload);
+    } else if (row.kind === 'challenges') {
+      state.challenges.push(row.payload);
+    } else if (row.kind === 'weeklyAttempt') {
+      state.attempts.push(row.payload);
     } else if (['accounts','logins','attempts','devices'].includes(row.kind)) {
       Object.defineProperty(state[row.kind === 'logins' ? 'sessions' : row.kind],row.id,
         {value:row.payload,writable:true,enumerable:true,configurable:true});

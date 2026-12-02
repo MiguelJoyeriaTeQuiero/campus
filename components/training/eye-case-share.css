@@ -1,0 +1,18 @@
+.eye-case-share { padding: .6rem 1rem; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.eye-case-share summary { display: flex; align-items: center; gap: .6rem; width: fit-content; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--n); }
+.eye-case-share summary::after { content: "+"; padding-inline: .5em; }
+.eye-case-share[open] summary::after { content: "−"; }
+.eye-case-share-body { display: grid; grid-template-columns: minmax(100px,160px) minmax(0,1fr); align-items: center; gap: 1rem; padding-block: .5rem; }
+.eye-case-qr { display: block; width: 100%; max-width: 180px; height: auto; }
+.eye-case-share-body > div { display: grid; gap: .65rem; min-width: 0; }
+.eye-case-share-body input { width: 100%; }
+.eye-printed-tag { display: none; }
+@media (max-width: 560px) { .eye-case-share-body { grid-template-columns: minmax(0,1fr); } }
+@media print {
+  body:has(> .eye-printed-tag) > :not(.eye-printed-tag) { display: none !important; }
+  .eye-printed-tag { display: block; width: 78mm; max-width: 100%; padding: 5mm; border: 1px solid #444; break-inside: avoid; background: #fff; color: #000; color-scheme: light; text-align: center; }
+  .eye-printed-tag h1 { font-size: 15pt; line-height: 1.2; margin: 3mm 0; }
+  .eye-printed-tag .eye-case-qr { width: 45mm; max-width: 100%; height: auto; margin: 0 auto; }
+  .eye-printed-tag p { font-size: 9pt; }
+  .eye-printed-tag small { display: block; font-size: 7pt; overflow-wrap: anywhere; }
+}

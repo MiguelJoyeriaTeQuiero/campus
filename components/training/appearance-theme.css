@@ -1,0 +1,162 @@
+/* The editor's preview gets the same tokens as the signed-in student's pages. */
+[data-tq-theme] {
+  color-scheme: light;
+  --tq-deep: #00557f;
+  --tq-bright: #83d2ff;
+  --tq-button: var(--tq-deep);
+  --tq-accent: light-dark(var(--tq-deep), var(--tq-bright));
+  --tq-page: light-dark(#f6f9fb, #0d1821);
+  --tq-surface: light-dark(#fff, #172732);
+  --tq-wash: light-dark(#f1f6f9, #203542);
+  --tq-ink: light-dark(#0c293c, #edf5f9);
+  --tq-muted: light-dark(#526875, #b6c8d2);
+  --tq-border: light-dark(#d9e4eb, #455d6b);
+  --tq-tint: color-mix(in srgb, var(--tq-accent) 12%, var(--tq-surface));
+  --tq-scale: 1;
+  --tq-space: 1;
+}
+[data-tq-theme="system"] { color-scheme: light dark; }
+[data-tq-theme="dark"] { color-scheme: dark; }
+[data-tq-accent="sapphire"] { --tq-deep: #334e99; --tq-bright: #b0c5ff; }
+[data-tq-accent="emerald"] { --tq-deep: #146447; --tq-bright: #84dcb5; }
+[data-tq-accent="amethyst"] { --tq-deep: #713e88; --tq-bright: #ddb3f4; }
+[data-tq-accent="gold"] { --tq-deep: #795512; --tq-bright: #edcc83; }
+[data-tq-text="large"] { --tq-scale: 1.15; }
+[data-tq-text="larger"] { --tq-scale: 1.3; }
+[data-tq-spacing="compact"] { --tq-space: .78; }
+[data-tq-spacing="spacious"] { --tq-space: 1.32; }
+
+/* Preserve the original light TQ design; custom palettes use separately
+   contrast-tested colours for links on a surface and for white button text. */
+html:is([data-tq-mode="dark"],[data-tq-accent]:not([data-tq-accent="tq"])) {
+  & .tx { --n: var(--tq-accent); --a: var(--tq-accent); }
+  & .tq-game { --g-navy: var(--tq-accent); }
+  & .g-live-room { --room-navy: var(--tq-accent); }
+  & .tx :is(.tx-button,a.tx-button,.learn-hero .learn-primary,.tx-sheet-game):not(.light,.ivory,.danger),
+  & .tq-game .g-btn:not(.g-ghost,.g-white),
+  & .profile-avatar-style input:checked + span, & .tqi-count {
+    background: var(--tq-button); color: white; border-color: transparent;
+  }
+  & .tx :is(.tx-button,a.tx-button,.learn-hero .learn-primary):not(.light,.ivory,.danger):hover,
+  & .tq-game .g-btn:not(.g-ghost,.g-white):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tq-button) 84%, black);
+  }
+  & .tx :is(.learn-hero h1 em,.learn-result > strong,.mg-department,.wk-section-head > strong) {
+    color: var(--tq-accent); background: none; -webkit-text-fill-color: currentColor;
+  }
+  & .tx :is(.tx-nav a[aria-current],.learn-icon,.mg-course-icon,.mg-course-arrow,.wk-list-icon,
+    .counter-list a i,.counter-steps li span,.tx-date), & .tqi-mark, & .g-live-room .g-signal-orbit {
+    color: var(--tq-accent); background: var(--tq-tint); border-color: var(--tq-border);
+  }
+  & .tx .wk-choice:has(:checked), & .tx .learn-question label.is-selected,
+  & .g-live-room .g-player-choice.is-chosen:not(.is-correct) {
+    background: var(--tq-tint); border-color: var(--tq-accent); box-shadow: inset 0 0 0 1px var(--tq-accent);
+  }
+  & .tx .learn-hero .learn-feature, & .tx .wk-header, & .g-player-prompt {
+    background: linear-gradient(118deg, color-mix(in srgb, var(--tq-button) 35%, #10242f), var(--tq-button));
+    color: white;
+  }
+  & .tx :is(.learn-path-progress,.learn-progress,.mg-occupancy,.wk-completion,.wk-result-line) progress { accent-color: var(--tq-accent); }
+  & .tx :is(.learn-progress,.mg-occupancy,.wk-result-line) progress::-webkit-progress-value { background: var(--tq-accent); }
+  & .tx :is(.learn-progress,.mg-occupancy,.wk-result-line) progress::-moz-progress-bar { background: var(--tq-accent); }
+  & .tx :is(.learn-path-progress,.wk-completion) progress::-webkit-progress-value, & .g-player-countdown i { background: var(--tq-bright); }
+  & .tx :is(.learn-path-progress,.wk-completion) progress::-moz-progress-bar { background: var(--tq-bright); }
+  & :is(.tx,.tq-game) :focus-visible { outline-color: var(--tq-accent); }
+}
+
+/* data-tq-mode is the resolved OS preference or the explicit theme choice. */
+html[data-tq-mode="dark"] {
+  & .tx {
+    --ink: var(--tq-ink); --mut: var(--tq-muted); --border: var(--tq-border);
+    --paper: var(--tq-page); --surface: var(--tq-surface); --wash: var(--tq-wash);
+    --lift: 0 8px 26px -16px rgb(0 0 0 / .55);
+    background: var(--paper); color: var(--ink);
+  }
+  & .tq-game {
+    --g-ink: var(--tq-ink); --g-line: var(--tq-border); --g-muted: var(--tq-muted); --g-paper: var(--tq-page);
+    color-scheme: dark;
+  }
+  & .g-live-room {
+    --room-ink: var(--tq-ink); --room-line: var(--tq-border); --room-muted: var(--tq-muted); --room-ice: var(--tq-wash);
+    background: var(--tq-page);
+  }
+  & .tx :is(.tx-header,.tx-user-pop,.tx-nav-sheet,.tx-modal,.tx-skip,.mg-course-card,.mg-sessions,
+    .learn-recommendation,.wk-list li a,.career-award), & :is(.tqi-dialog,.tqi-banner),
+  & .tq-game :is(.g-header,.g-card,.g-player-board,.g-room-delivery,.g-explanation,.g-my-rank) {
+    background: var(--tq-surface); color: var(--tq-ink); border-color: var(--tq-border);
+  }
+  & .tx :is(.tx-button.light,.tx-button.ivory,.tx-game-link,.tx-search,.tx-input,.tx-field input,.tx-field select,.tx-field textarea,
+    .tx-filters select,.mg-select select,.learn-jump select,.mg-path select,.tx-user-pop button,.wk-choice,.learn-question label),
+  & :is(.tqi-trigger,.tq-device-notices button),
+  & .tq-game :is(.g-icon-btn,.g-btn.g-ghost,.g-btn.g-white,.g-player-choice) {
+    background: var(--tq-surface); color: var(--tq-ink); border-color: var(--tq-border);
+  }
+  & .tx :is(.tx-user-pop button,.tx-button.light,.tx-button.ivory,.tx-game-link),
+  & :is(.tqi-trigger,.tqi-row-action,.tqi-banner-copy a,.tq-device-notices button,.tx-sheet-account button) { color: var(--tq-accent); }
+  & .tx :is(.tx-button.light,.tx-button.ivory,.tx-game-link,.tx-user-pop button):hover,
+  & .tx :is(.tx-nav a:hover,.tx-icon-button,.tx-empty,.tx-tabs,.tx-account-trigger,.learn-live,.validation-note,.learn-step:hover),
+  & :is(.tqi-empty,.tqi-close,.tqi-row:hover), & .tq-game :is(.g-icon-btn:hover,.g-btn.g-ghost:hover,.g-btn.g-white:hover),
+  & .g-live-room :is(.g-your-row,.g-rank-number) {
+    background: var(--tq-wash); border-color: var(--tq-border);
+  }
+  & .tx :is(.tx-nav a,.tx-empty p,.mg-course-code,.mg-course-bottom > span:first-child,.learn-recommendation small,.learn-sample-note,
+    .learn-article-meta,.learn-body-section p,.learn-article .learn-lead,.wk-question-meta,.learn-section-label,.learn-hero-copy p,.learn-course-label),
+  & :is(.tqi-inbox .tqi-empty p,.tqi-row-copy small,.tqi-banner-copy small,.tq-device-notices p,.tx-sheet-account small) { color: var(--tq-muted); }
+  & .tx :is(.learn-hero h1,.learn-panel h2,.learn-index h2,.learn-article h2,.learn-list b,.learn-action b,.learn-live b),
+  & :is(.tqi-inbox,.tqi-inbox .tqi-row,.tqi-dialog h2,.tq-device-notices) { color: var(--tq-ink); }
+  & .tx :is(.learn-hero:not(.personal-photo-hero),.mg-course-hero:not(.mg-with-cover)),
+  & .g-live-room .g-player-wait {
+    background: radial-gradient(ellipse at 90% 25%, var(--tq-tint), transparent 70%), var(--tq-surface); border-color: var(--tq-border);
+  }
+  & .tx :is(.learn-hero:not(.personal-photo-hero),.mg-course-hero:not(.mg-with-cover))::before,
+  & .tx :is(.learn-hero:not(.personal-photo-hero),.mg-course-hero:not(.mg-with-cover))::after, & .g-live-room .g-player-wait::before {
+    background: var(--tq-wash); box-shadow: 0 -1px 0 var(--tq-border);
+  }
+  & .tx :is(.mg-course-bottom,.mg-session + .mg-session,.mg-path details), & .tqi-list > li + li { border-color: var(--tq-border); }
+  & .tx :is(.mg-course-card:hover .mg-course-arrow,.learn-step[aria-current="step"],.learn-step-index),
+  & .tx .tx-tabs button[aria-pressed=true] {
+    color: var(--tq-accent); background: var(--tq-tint); border-color: var(--tq-border);
+  }
+  & .tx .wk-correction, & .g-live-room .g-player-choice.is-correct small { color: #a1e2bd; }
+  & .g-live-room .g-player-choice.is-correct { color: var(--tq-ink); background: #193c34; border-color: #69bca4; }
+  & .g-live-room button.g-player-choice:not(:disabled):hover { background: var(--tq-tint); border-color: var(--tq-accent); }
+  & .g-live-room :is(.g-place-2,.g-place-3,.g-medal) { color: #193240; }
+  & .tx :is(.wk-result-line,.mg-occupancy,.learn-progress) progress::-webkit-progress-bar { background: var(--tq-wash); }
+  & .tx :is(input,textarea)::placeholder { opacity: 1; color: var(--tq-muted); }
+}
+
+/* Target reading surfaces with their existing hierarchy. Touch targets and
+   the distinct answer symbols in live games keep their native dimensions. */
+html:is([data-tq-text="large"],[data-tq-text="larger"]) {
+  & :is(.tx,.tq-game), & .tx :is(.learn-body-section p,.learn-question label,.learn-list b,.learn-action b,.tx-list-row b,
+    .wk-choice b,.validation-history summary,.mg-session-copy strong,.mg-material-lesson summary,.mg-material-lesson p),
+  & .tqi-inbox { font-size: calc(14px * var(--tq-scale)); }
+  & .tx :is(.tx-intro p,.learn-hero-copy p,.counter-steps li p,.counter-list a strong,.learn-question legend,.wk-review p),
+  & .g-live-room .g-choice-copy strong { font-size: calc(clamp(15px, 1.25vw, 18px) * var(--tq-scale)); }
+  & .tx :is(.tx-back,.tx-link,.tx-button,.tx-empty p,.tx-quiet,.tx-field > span,.mg-course-copy p,.career-award p,
+    .wk-section-head > span,.validation-person,.validation-course-credit,.validation-history-head strong),
+  & .tq-game :is(.g-btn,.g-player-context,.g-player-answer-heading > span) { font-size: calc(13px * var(--tq-scale)); }
+  & .tx :is(.learn-list small:not(.tx-date small),.learn-action small,.tx-list-row small:not(.tx-date small),
+    .learn-feature-meta,.learn-article-meta,.wk-question-meta,.validation-history small,.tx-status) { font-size: calc(12px * var(--tq-scale)); }
+  & .tx :is(.wk-answer-group legend > strong,.wk-review h3,.mg-course-copy h2),
+  & .tq-game .g-player-answer-heading h2 { font-size: calc(clamp(19px, 2.1vw, 29px) * var(--tq-scale)); }
+  & .tx .counter-sheet-head h1 { font-size: calc(clamp(27px, 3vw, 42px) * var(--tq-scale)); }
+  & .tq-game .g-player-prompt h1 { font-size: calc(clamp(23px, 2.6vw, 36px) * var(--tq-scale)); }
+  & .tx :is(.tx-search input,.tx-field input,.tx-field select,.tx-field textarea,.mg-select select) {
+    font-size: max(16px, calc(14px * var(--tq-scale)));
+  }
+}
+html:is([data-tq-spacing="compact"],[data-tq-spacing="spacious"]) {
+  & .tx :is(.tx-panel,.mg-course-card,.wk-panel) { padding: calc(clamp(17px, 2.2vw, 32px) * var(--tq-space)); }
+  & .tx :is(.learn-grid,.learn-side,.learn-record,.mg-course-grid,.validation-assignments,.wk-list,.wk-choices),
+  & .g-live-room .g-player-choices { gap: calc(clamp(10px, 1.5vw, 22px) * var(--tq-space)); }
+  & .tx :is(.tx-list-row,.learn-session,.learn-action,.counter-list a,.counter-steps li,.mg-session),
+  & .g-live-room .g-player-choice { padding-block: calc(13px * var(--tq-space)); }
+  & .tx :is(.wk-choice,.wk-list li a) { padding-block: calc(14px * var(--tq-space)); }
+}
+html[data-tq-motion="reduced"] { scroll-behavior: auto; }
+[data-tq-motion="reduced"] *, [data-tq-motion="reduced"] *::before, [data-tq-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

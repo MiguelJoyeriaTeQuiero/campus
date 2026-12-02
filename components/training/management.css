@@ -213,5 +213,6 @@
 .mg-material-row > :first-child { flex: 1 1 220px; min-width: 0; }
 .mg-material-row .tx-list-row { padding-block: 8px; }
 .mg-material-row .tx-link { min-height: 36px; }
+.mg-lesson-group h3 { margin: 20px 0 6px; font-size: 19px; }
 .mg-material-lesson summary { cursor: pointer; font-weight: 600; padding-block: 9px; overflow-wrap: anywhere; }
 .mg-material-lesson p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 76ch; padding-block: 8px 16px; }

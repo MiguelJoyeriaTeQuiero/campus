@@ -44,6 +44,10 @@ async function campusWebRequest(request, store, operation) {
     checkOrigin(context);
     const actor = await getActor(context,store);
     const result = await operation(actor,context);
+    if (result instanceof Response) {
+      for (const [name,value] of Object.entries(responseHeaders)) result.headers.set(name,value);
+      return result;
+    }
     return Response.json(result,{headers:responseHeaders});
   } catch (error) {
     const status = Number(error.status ?? error.statusCode);

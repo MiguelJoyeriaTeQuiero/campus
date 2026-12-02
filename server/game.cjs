@@ -522,5 +522,5 @@ async function handleGame({method, parts, body = {}, actor = null, token = '', s
   });
 }
 
-module.exports = { handleGame, requireGameActor };
+module.exports = { handleGame, requireGameActor, starterQuizzes:()=>initialState().quizzes };
 

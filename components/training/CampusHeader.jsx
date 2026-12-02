@@ -5,13 +5,17 @@ import { useEffect, useRef, useState } from "react";
 import { Icon, txHref } from "./ui";
 import { GameInvitationBell } from "./GameInvitations";
 import { Picture, ProfilePictureEditor } from "./ProfilePicture";
+import { useAppearance } from "./appearance-context";
+import { AwardMedal } from "./AwardMedal";
 
 const profileImagePath = "/campus/cuenta/imagen";
+const appearancePath = "/campus/cuenta/apariencia";
 
 const sections = {
   admin: [
     ["", "Inicio", "inicio"],
     ["catalogo", "Catálogo", "catalogo"],
+    ["mostrador", "Mostrador", "store"],
     ["convocatorias", "Convocatorias", "convocatorias"],
     ["camino", "Itinerarios", "camino"],
     ["personas", "Personas", "personas"],
@@ -20,6 +24,7 @@ const sections = {
   employee: [
     ["", "Inicio", "inicio"],
     ["camino", "Mi camino", "camino"],
+    ["mostrador", "Mostrador", "store"],
     ["catalogo", "Catálogo", "catalogo"],
     ["convocatorias", "Calendario", "convocatorias"],
     ["expediente", "Mi expediente", "award"],
@@ -38,7 +43,7 @@ function NavItems({ items, current, onNavigate }) {
 
 export function CampusHeader({ user, section, pathname, onLogout, logging, notice }) {
   const [accountOpen, setAccountOpen] = useState(false);
-  const [image, setImage] = useState(null);
+  const {profileImage:image,setProfileImage:setImage,preferences}=useAppearance();
   const [editing, setEditing] = useState(false);
   const imageRevision = useRef(0);
   const [navOpen, setNavOpen] = useState(false);
@@ -59,7 +64,7 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
       .then(result=>{if (revision===imageRevision.current) setImage(result.image);})
       .catch(()=>{});
     return ()=>controller.abort();
-  },[user]);
+  },[user,setImage]);
 
   function editImage() {
     setAccountOpen(false);
@@ -140,9 +145,11 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
           </button>
           <div className="tx-user" ref={account}>
             <button className="tx-account-trigger" ref={accountButton} type="button" aria-expanded={accountOpen} aria-label="Menú de cuenta"
-              title="Menú de cuenta" onClick={() => setAccountOpen(open => !open)}><Picture image={image} initials={initials}/></button>
+              title="Mi cuenta" onClick={() => setAccountOpen(open => !open)}><span className="tx-account-avatar"><Picture image={image} initials={initials}/></span>
+              {employee && preferences.favoriteBadge && <span className="tx-avatar-award" title={preferences.favoriteBadge}><AwardMedal title={preferences.favoriteBadge}/></span>}</button>
             {accountOpen && <div className="tx-user-pop">
               <strong>{user.name}</strong><small>{user.email}</small>
+              {employee && <Link className="tx-account-appearance" href={appearancePath} onClick={()=>setAccountOpen(false)}><Icon name="appearance" size={17}/>Mi cuenta · Apariencia</Link>}
               <button type="button" onClick={editImage}><Icon name="edit" size={17}/>Cambiar imagen de perfil</button>
               <button type="button" onClick={onLogout} disabled={logging}><Icon name="logout" size={17}/>{logging ? "Cerrando sesión…" : "Cerrar sesión"}</button>
             </div>}
@@ -155,6 +162,7 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
             <div className="tx-sheet-heading"><strong>Menú del campus</strong><button type="button" className="tx-icon-button" aria-label="Cerrar menú" onClick={dismissNavigation}><Icon name="close"/></button></div>
             <nav className="tx-sheet-nav" aria-label="Campus"><NavItems items={items} current={current} onNavigate={() => setNavOpen(false)}/></nav>
             <Link className="tx-sheet-game" href="/directo" onClick={() => setNavOpen(false)}><Icon name="broadcast"/>{employee ? "Mis invitaciones a partidas" : "TQ en directo"}<Icon name="arrow" size={16}/></Link>
+            {employee && <Link className="tx-account-appearance tx-sheet-appearance" href={appearancePath} onClick={dismissNavigation}><Icon name="appearance" size={17}/>Mi cuenta · Apariencia</Link>}
             <div className="tx-sheet-account">
               <small>{user.email}</small>
               <button type="button" onClick={editImage}><span className="profile-sheet-picture" aria-hidden="true"><Picture image={image} initials={initials}/></span>Cambiar imagen de perfil</button>
