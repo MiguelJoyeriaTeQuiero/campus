@@ -2,16 +2,17 @@
 import {useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {materialHref} from "../../server/material-links.cjs";
+import {CourseMaterials} from "./CourseMaterials";
+import {CourseHero} from "./CourseHero";
 import {Intro,Field,Button,Modal,Icon,Empty,ErrorBox,Search,Status,useAction,matches,txHref,dateLabel,durationLabel,formObject} from "./ui";
 import {AssignedCourses, PositionPlan, assignmentLabels} from "./PositionPlan";
 import "./management.css";
 
 const coverage={attendance:"Asistencia",assessment:"Evaluación",checklist:"Checklist práctico"};
-function CourseForm({course,mutate,onClose,notice}){
+function CourseForm({course,mutate,onClose,onCreated,notice}){
  const a=useAction();const c=course||{};
  function submit(e){e.preventDefault();const v=formObject(e);const body={...v,hours:v.hours ? Number(v.hours) : null,accreditation:v.accreditation || null,minAttendance:v.minAttendance ? Number(v.minAttendance) : null,validityMonths:v.validityMonths ? Number(v.validityMonths) : null,active:v.active==="on"};
- a.run(async()=>{await mutate(course?"PUT":"POST",course?"/courses/"+c.id:"/courses",body);notice(course?"Ficha actualizada":"Formación creada");onClose()})}
+ a.run(async()=>{const saved=await mutate(course?"PUT":"POST",course?"/courses/"+c.id:"/courses",body);notice(course?"Ficha actualizada":"Formación creada");if(course)onClose();else onCreated(saved.id)})}
  return <Modal title={course?"Editar formación":"Nueva formación"} onClose={onClose}><form onSubmit={submit} className="tx-form-grid">
  <h3 className="mg-form-heading tx-wide">Información del curso</h3>
  <Field label="Nombre del curso" wide><input name="title" required maxLength={140} defaultValue={c.title} autoFocus/></Field>
@@ -21,7 +22,8 @@ function CourseForm({course,mutate,onClose,notice}){
  <Field label="Duración (horas)"><input type="number" min=".1" step="any" name="hours" defaultValue={course ? c.hours ?? "" : 2}/></Field>
  <Field label="Descripción" wide><textarea name="description" rows={2} defaultValue={c.description}/></Field>
  <h3 className="mg-form-heading tx-wide">Materiales</h3>
- <Field label="Enlace al material" wide><input type="text" inputMode="url" name="contentUrl" placeholder="https://" defaultValue={c.contentUrl}/></Field>
+ {!course && <p className="tx-quiet tx-wide">Al guardar se abrirá la ficha del curso, donde podrás subir archivos y escribir lecciones.</p>}
+ <Field label="Enlace principal (opcional)" wide><input type="text" inputMode="url" name="contentUrl" placeholder="https://" defaultValue={c.contentUrl}/></Field>
  <Field label="Cuaderno interactivo" wide><select name="practiceKey" defaultValue={c.practiceKey||""}><option value="">Sin cuaderno</option><option value="gestion-equipos">Gestión de equipos · tres prácticas</option></select></Field>
  <h3 className="mg-form-heading tx-wide">Acreditación</h3>
  <Field label="Cómo se acredita"><select name="accreditation" defaultValue={course ? c.accreditation || "" : "attendance"}><option value="">Por definir</option>{Object.entries(coverage).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></Field>
@@ -74,23 +76,19 @@ export function Catalog({data,route,mutate,notice,admin}) {
   const pending=course?data.requests.find(r=>r.courseId===course.id&&r.personId===data.me?.id&&r.status!=="declined"):null;
   const assignment=data.assignments?.[data.me?.id]?.find(r=>r.courseId===course?.id);
   const needsTerms=course?.official && (course.hours==null || !course.accreditation || course.minAttendance==null);
-  const content=materialHref(course?.contentUrl);
 
   return <>{course ? <>
     <Link className="tx-back" href={txHref("catalogo")}><Icon name="back"/> Catálogo</Link>
-    <header className="mg-course-hero">
-      <span className="tx-kicker">{[course.code,course.department].filter(Boolean).join(" · ")}</span>
-      <h1>{course.title}</h1>
-      {course.description && <p>{course.description}</p>}
-      <div className="tx-actions">{admin ? <>
+    <CourseHero key={course.id} course={course} admin={admin} notice={notice}>
+      {admin ? <>
         {!needsTerms && <Link className="tx-button" href={txHref("convocatorias/nueva")+"?curso="+encodeURIComponent(course.id)}><Icon name="add" size={16}/> Programar convocatoria</Link>}
         <Button icon="edit" variant="light" onClick={()=>setForm(course)}>{needsTerms?"Completar ficha para convocar":"Editar ficha"}</Button>
       </> : <>
         {assignment ? <Status>{assignmentLabels[assignment.status]}</Status> : own ? <Status value={own.accredited?"accredited":"active"}>{own.accredited?"Acreditada":"Inscrita"}</Status> : pending ? <Status value={pending.status}/> : course.active!==false && <Button onClick={()=>setMode("request")}>Solicitar formación</Button>}
         {own&&course.hasPractice && <Link className="tx-button" href={txHref("practica/"+course.id)}>Abrir cuaderno de prácticas <Icon name="arrow" size={16}/></Link>}
-        {content && <a className="tx-button light" href={content} target="_blank" rel="noreferrer">Abrir material <Icon name="external"/></a>}
-      </>}</div>
-    </header>
+      </>}
+    </CourseHero>
+    <CourseMaterials course={course} admin={admin} mutate={mutate} notice={notice}/>
     <div className="tx-columns">
       <section className="tx-panel"><h2>Convocatorias</h2>
         {editions.length ? editions.map(e=><Link key={e.id} className="tx-list-row" href={txHref("convocatorias/"+e.id)}>
@@ -99,7 +97,6 @@ export function Catalog({data,route,mutate,notice,admin}) {
       </section>
       <section className="tx-panel"><h2>Ficha del curso</h2>
         <dl className="tx-properties">{[...(course.credentialLabel?[["Documento acreditativo",course.credentialLabel]]:[]),["Modalidad",course.modality||"Por definir"],["Duración",durationLabel(course.hours)],["Acreditación",coverage[course.accreditation]||"Por definir"],["Asistencia mínima",course.minAttendance==null?"Por definir":course.minAttendance+" %"],["Validez",course.validityMonths?course.validityMonths+" meses":course.validityMonths==null?"Por definir":"Sin caducidad"]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        {admin&&content && <a className="tx-link" href={content} rel="noreferrer" target="_blank">Abrir material <Icon name="external" size={16}/></a>}
       </section>
     </div>
   </> : <>
@@ -113,7 +110,7 @@ export function Catalog({data,route,mutate,notice,admin}) {
     <div className="mg-course-grid">{list.map(c=><CourseCard key={c.id} course={c}/>)}</div>
     {!list.length && <Empty title={catalog.length?"Sin formaciones para esta búsqueda":"Todavía no hay formaciones"}>{catalog.length && (q||filter) ? <button className="tx-link" onClick={()=>{setQ("");setFilter("")}}>Quitar filtros</button> : null}</Empty>}
   </>}
-    {(newCourseRoute||form)&&<CourseForm course={form?.id?form:null} notice={notice} mutate={mutate} onClose={closeForm}/>}
+    {(newCourseRoute||form)&&<CourseForm course={form?.id?form:null} notice={notice} mutate={mutate} onClose={closeForm} onCreated={id=>{setForm(null);router.replace(txHref("catalogo/"+id));}}/>}
     {mode==="request"&&<RequestForm course={course} notice={notice} mutate={mutate} onClose={()=>setMode("")}/>}
   </>;
 }

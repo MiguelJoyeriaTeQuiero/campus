@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon, txHref } from "./ui";
 import { GameInvitationBell } from "./GameInvitations";
+import { Picture, ProfilePictureEditor } from "./ProfilePicture";
+
+const profileImagePath = "/campus/cuenta/imagen";
 
 const sections = {
   admin: [
@@ -33,8 +36,11 @@ function NavItems({ items, current, onNavigate }) {
   );
 }
 
-export function CampusHeader({ user, section, pathname, onLogout, logging }) {
+export function CampusHeader({ user, section, pathname, onLogout, logging, notice }) {
   const [accountOpen, setAccountOpen] = useState(false);
+  const [image, setImage] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const imageRevision = useRef(0);
   const [navOpen, setNavOpen] = useState(false);
   const account = useRef(null);
   const accountButton = useRef(null);
@@ -44,6 +50,32 @@ export function CampusHeader({ user, section, pathname, onLogout, logging }) {
   const current = section === "practica" ? "catalogo" : section;
   const employee = user?.role === "employee";
   const initials = (user?.name || user?.email || "").trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+
+  useEffect(() => {
+    if (!user) return;
+    const controller=new AbortController(), revision=++imageRevision.current;
+    fetch(profileImagePath,{signal:controller.signal,cache:"no-store"})
+      .then(async res=>{if (!res.ok) throw Error(); return res.json();})
+      .then(result=>{if (revision===imageRevision.current) setImage(result.image);})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[user]);
+
+  function editImage() {
+    setAccountOpen(false);
+    if (navOpen) dismissNavigation();
+    setEditing(true);
+  }
+  async function saveImage(value) {
+    const res=await fetch(profileImagePath,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:value})});
+    const result=await res.json().catch(()=>({}));
+    if (!res.ok) throw Error(result.message || "No se pudo guardar la imagen.");
+    if (!Object.hasOwn(result,"image")) throw Error("El campus no ha confirmado el guardado. Vuelve a intentarlo.");
+    ++imageRevision.current;
+    setImage(result.image);
+    setEditing(false);
+    notice("Imagen de perfil guardada");
+  }
 
   function dismissNavigation() {
     drawer.current?.close();
@@ -108,9 +140,10 @@ export function CampusHeader({ user, section, pathname, onLogout, logging }) {
           </button>
           <div className="tx-user" ref={account}>
             <button className="tx-account-trigger" ref={accountButton} type="button" aria-expanded={accountOpen} aria-label="Menú de cuenta"
-              title="Menú de cuenta" onClick={() => setAccountOpen(open => !open)}>{initials}</button>
+              title="Menú de cuenta" onClick={() => setAccountOpen(open => !open)}><Picture image={image} initials={initials}/></button>
             {accountOpen && <div className="tx-user-pop">
               <strong>{user.name}</strong><small>{user.email}</small>
+              <button type="button" onClick={editImage}><Icon name="edit" size={17}/>Cambiar imagen de perfil</button>
               <button type="button" onClick={onLogout} disabled={logging}><Icon name="logout" size={17}/>{logging ? "Cerrando sesión…" : "Cerrar sesión"}</button>
             </div>}
           </div>
@@ -122,12 +155,14 @@ export function CampusHeader({ user, section, pathname, onLogout, logging }) {
             <div className="tx-sheet-heading"><strong>Menú del campus</strong><button type="button" className="tx-icon-button" aria-label="Cerrar menú" onClick={dismissNavigation}><Icon name="close"/></button></div>
             <nav className="tx-sheet-nav" aria-label="Campus"><NavItems items={items} current={current} onNavigate={() => setNavOpen(false)}/></nav>
             <Link className="tx-sheet-game" href="/directo" onClick={() => setNavOpen(false)}><Icon name="broadcast"/>{employee ? "Mis invitaciones a partidas" : "TQ en directo"}<Icon name="arrow" size={16}/></Link>
-            {employee && <div className="tx-sheet-account">
+            <div className="tx-sheet-account">
               <small>{user.email}</small>
+              <button type="button" onClick={editImage}><span className="profile-sheet-picture" aria-hidden="true"><Picture image={image} initials={initials}/></span>Cambiar imagen de perfil</button>
               <button type="button" onClick={onLogout} disabled={logging}><Icon name="logout" size={16}/>Cerrar sesión</button>
-            </div>}
+            </div>
           </div>
         </dialog>}
+        {editing && <ProfilePictureEditor initial={image} initials={initials} onSave={saveImage} onClose={()=>setEditing(false)}/>}
       </>}
     </div>
   </header>;

@@ -249,7 +249,9 @@ function snapshot(state, actor) {
     prototypeDemo: state.prototypeSample === 1 || (process.env.TQ_DEMO === '1' && process.env.TQ_DEMO_DATA === 'prototipo'),
     me:admin ? null : visiblePeople[0],
     people:visiblePeople,
-    courses:state.courses.filter(c => admin || c.active || myCourses.has(c.id) || relevantCourses.has(c.id)).map(c=>({...c,hasPractice:hasPractice(c)})),
+    courses:state.courses.filter(c => admin || c.active || myCourses.has(c.id) || relevantCourses.has(c.id)).map(c=>({
+      ...c, ...(c.materials && {materials:admin ? c.materials : c.materials.filter(item=>!item.hidden)}), hasPractice:hasPractice(c)
+    })),
     editions, enrollments,
     requests:state.requests.filter(x => admin || x.personId === me.id),
     pathways:relevant.map(p=>admin?p:{...p,completed:p.courseIds.filter(id=>completed.has(id)).length,total:p.courseIds.length})
@@ -488,10 +490,61 @@ async function readTraining(store) {
   if (state?.demoTrainingVersion>=DEMO_VERSION) return state;
   return store.update('training',seedState(),installDemo);
 }
-async function handleTraining({method,parts,body,actor,store}) {
+async function visibleCourse(store,actor,courseId) {
+  const state = await readTraining(store);
+  return record(snapshot(state,actor).courses,courseId,'Curso');
+}
+async function handleMaterials({method,parts,body,actor,store,files}) {
+  const [,courseId,,action] = parts;
+  if (method !== 'GET' && actor.role !== 'admin') fail(403,'Solo Personas puede publicar materiales.');
+  const course = await visibleCourse(store,actor,courseId);
+  if (method === 'GET' && parts.length === 4) {
+    const item = record(course.materials || [],action,'Material');
+    if (item.kind !== 'file') fail(404,'Archivo no disponible.');
+    return {href:await files.open(courseId,item)};
+  }
+  const payload = checkBody(body ?? {});
+  if (method === 'PUT' && parts.length === 4) {
+    const hidden = boolean(payload.hidden,'Visibilidad');
+    return store.update('training',seedState(),s=>{
+      const item=record(record(s.courses,courseId,'Curso').materials || [],action,'Material');
+      item.hidden=hidden;
+      return item;
+    });
+  }
+  if (method !== 'POST' || parts.length > 4 || (action && action !== 'prepare')) fail(405,'Método no disponible.');
+  if (action === 'prepare') {
+    const file=files.fileSpec(payload.name,payload.size);
+    const id=randomUUID();
+    return {id,mime:file.mime,uploadUrl:await files.prepare(courseId,id,file)};
+  }
+  const title=text(payload.title,'Título',{required:true,max:140});
+  const kind=enumeration(payload.kind,['file','link','text'],'Tipo');
+  let item={id:randomUUID(),kind,title};
+  if (kind==='file') {
+    const file=files.fileSpec(payload.name,payload.size);
+    await files.verify(courseId,payload.id,file);
+    item={...item,id:payload.id,name:file.name,size:file.size};
+  } else if (kind==='link') {
+    item.href=url(text(payload.href,'Enlace',{required:true,max:2048}));
+  } else {
+    item.text=text(payload.text,'Contenido',{required:true,max:16000});
+  }
+  return store.update('training',seedState(),s=>{
+    const target=record(s.courses,courseId,'Curso');
+    const items=target.materials ??= [];
+    const existing=items.find(m=>m.id===item.id || (!m.hidden && m.kind===kind && m.title===title && kind!=='file' && (kind==='link' ? m.href===item.href : m.text===item.text)));
+    if (existing) return existing;
+    items.push(item);
+    return item;
+  });
+}
+async function handleTraining({method,parts,body,actor,store,files=require('./course-files.cjs')}) {
   if (!actor) fail(401,'Inicia sesión para acceder a formación.');
   if (!['admin','employee'].includes(actor.role)) fail(403,'Tu cuenta no tiene acceso a formación.');
   const [collection,id,action] = parts;
+  if (collection==='profile' && parts.length===1) return require('./profile-image.cjs').handleProfile(method,body,actor,store);
+  if (collection==='courses' && action==='materials') return handleMaterials({method,parts,body,actor,store,files});
   if (method==='GET' && (!parts.length || (parts.length===1 && collection==='snapshot'))) return snapshot(await readTraining(store),actor);
   if (method==='GET' && collection==='practice' && parts.length===2) return practice(await readTraining(store),actor,id);
   if (method!=='POST' && method!=='PUT') fail(405,'Método no disponible.');
@@ -522,6 +575,6 @@ async function handleTraining({method,parts,body,actor,store}) {
   });
 }
 
-module.exports = { handleTraining, findTrainingPerson, activePersonIds };
+module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse };
 
 

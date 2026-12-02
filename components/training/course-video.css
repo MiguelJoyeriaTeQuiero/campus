@@ -1,0 +1,20 @@
+.mg-video { position: relative; display: flex; align-items: center; gap: clamp(14px, 2vw, 22px); min-width: 0; padding-block: 5px; }
+.mg-video-frame { flex: 0 0 min(38%, 190px); position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; background: linear-gradient(125deg,#174761,#0a2335); }
+.mg-video-frame video, .mg-video-frame img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.mg-video-open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 12px; cursor: pointer; background: transparent; }
+.mg-video-open:focus-visible { outline: 3px solid var(--n); outline-offset: 3px; }
+.mg-video-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: grid; place-items: center; width: 38px; height: 38px; color: white; border-radius: 50%; background: #09324bdb; border: 1px solid #ffffffbd; }
+.mg-video-play svg { fill: currentColor; margin-left: 2px; }
+.mg-video-duration { position: absolute; bottom: 4px; right: 5px; padding: 1px 5px; border-radius: 5px; color: white; background: #102731dd; font-size: 11px; font-variant-numeric: tabular-nums; }
+.mg-video-caption { min-width: 0; display: grid; gap: 5px; }
+.mg-video-caption b { overflow-wrap: anywhere; font-size: 15px; }
+.mg-video-caption small { color: var(--mut); }
+.mg-video:has(.mg-video-open:hover) b { text-decoration: underline; text-underline-offset: 3px; }
+.mg-video.is-playing { align-items: start; flex-direction: column; }
+.mg-video.is-playing .mg-video-frame { flex: none; width: min(100%, 760px); background: #10191e; }
+.mg-video.is-playing video { object-fit: contain; }
+.mg-material-row:has(.mg-video) { align-items: center; }
+@media (max-width: 550px) {
+  .mg-material-row:has(.mg-video) { align-items: flex-start; }
+  .mg-material-row > .mg-video { flex-basis: 100%; }
+}

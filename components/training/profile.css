@@ -1,0 +1,26 @@
+.tx .tx-account-trigger { padding: 0; overflow: hidden; display: grid; place-items: center; }
+.tx-account-trigger :is(img,svg), .profile-preview :is(img,svg), .profile-sheet-picture :is(img,svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.profile-sheet-picture { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--wash); color: var(--n); font-size: 11px; }
+.profile-editor { display: grid; justify-items: center; gap: 16px; }
+.profile-preview { width: 110px; height: 110px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--wash); color: var(--n); font-size: 30px; font-weight: 600; border: 1px solid var(--border); }
+.profile-photo-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.profile-palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; }
+.profile-palette fieldset { border: 0; padding: 0; margin: 0; }
+.profile-palette legend { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.profile-avatar-style { border: 0; margin: 0; padding: 0; }
+.profile-avatar-style legend { text-align: center; padding: 0; margin: 0 auto 6px; font-size: 13px; font-weight: 600; }
+.profile-avatar-style > div { display: flex; padding: 3px; border: 1px solid var(--border); border-radius: 24px; background: var(--wash); }
+.profile-avatar-style label { position: relative; cursor: pointer; }
+.profile-avatar-style input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.profile-avatar-style span { display: grid; place-items: center; min-height: 40px; min-width: 82px; padding-inline: 12px; border-radius: 22px; color: var(--n); font-size: 13px; font-weight: 600; }
+.profile-avatar-style input:checked + span { background: var(--n); color: #fff; }
+.profile-avatar-style input:focus-visible + span { outline: 3px solid var(--a); outline-offset: 2px; }
+.profile-palette button { width: 28px; height: 28px; border: 2px solid white; box-shadow: inset 0 0 0 1px #18394a24; border-radius: 50%; }
+.profile-palette button[aria-pressed=true] { box-shadow: inset 0 0 0 1px #18394a24, 0 0 0 2px var(--n); }
+.profile-photo-options label { position: relative; cursor: pointer; }
+.profile-photo-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.profile-photo-options label:focus-within { outline: 3px solid var(--a); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .profile-photo-options .profile-camera { display: none; }
+}
+.profile-editor .tx-form-actions { justify-self: stretch; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 18px; }

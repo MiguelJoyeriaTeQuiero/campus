@@ -2,6 +2,12 @@
 
 Campus para el equipo de Te Quiero con gestión manual de formación y concurso multijugador en directo.
 
+## Contenido de los cursos e imagen de perfil
+
+En **Catálogo**, Personas puede abrir un curso y pulsar **Añadir contenido** para publicar un archivo de hasta 50 MB, un enlace o una lección de texto. Al crear un curso se abre su ficha. Los materiales se leen desde **Contenido del curso** y Personas puede ocultarlos o volver a mostrarlos. La subida de archivos usa la URL de Supabase y la clave privada del servidor para preparar un espacio privado en Storage al subir el primer archivo. En instalaciones que solo usan `DATABASE_URL`, configura también el acceso por API a ese mismo proyecto para habilitar las subidas.
+
+En el menú de cuenta, **Cambiar imagen de perfil** permite generar un avatar, elegir una foto o usar la cámara del móvil. La vista previa muestra el recorte circular antes de **Guardar imagen**. También se puede volver a las iniciales.
+
 ## Abrirlo en Windows
 
 Para entrar con las cuentas de empresa, abre **Abrir-Campus.cmd** y elige **3**. Si el servidor necesita su clave de Supabase, el lanzador muestra el enlace al proyecto y permite pegar la clave de **Secret keys** en la consola de tu PC. Comprueba la conexión antes de guardarla en `.env.local`. Las opciones **1** y **2** abren la demo.

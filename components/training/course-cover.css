@@ -1,0 +1,24 @@
+.mg-course-hero.mg-with-cover {
+  background-color: #16384d;
+  background-image: linear-gradient(90deg, rgb(5 26 41 / 86%), rgb(5 26 41 / 71%) 53%, rgb(5 26 41 / 40%)), var(--course-photo);
+  background-position: center;
+  background-size: cover;
+}
+.mg-with-cover::before, .mg-with-cover::after { display: none; }
+.tx .mg-course-hero.mg-with-cover :is(h1, .tx-kicker, p),
+.mg-cover-preview.mg-with-cover strong { color: white; }
+.mg-course-hero.mg-cover-preview {
+  display: flex;
+  align-items: center;
+  min-height: 100px;
+  aspect-ratio: 3.8;
+  margin: 0;
+  padding: clamp(16px, 4vw, 25px);
+  border-radius: 17px;
+}
+.mg-cover-preview strong { max-width: 24ch; overflow-wrap: anywhere; font: 600 clamp(17px, 3vw, 24px)/1.12 var(--sans); letter-spacing: -.035em; }
+.mg-restore-cover { justify-self: start; align-self: flex-start; }
+.mg-cover-retry { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+@media (max-width: 600px) {
+  .mg-course-hero.mg-with-cover { background-image: linear-gradient(90deg, rgb(5 26 41 / 84%), rgb(5 26 41 / 65%)), var(--course-photo); }
+}

@@ -44,6 +44,10 @@ class CampusApi {
       const actor = area === 'game' ? req.gameActor : await getActor(request, store);
       const handler = area === 'game' ? require('./game.cjs').handleGame : require('./training.cjs').handleTraining;
       const data = await handler({ ...input, actor, token: request.headers.get('x-player-token') || '' });
+      if (area === 'training' && method === 'GET' && parts[0] === 'courses' && parts[2] === 'materials' && parts.length === 4) {
+        res.set('Referrer-Policy','no-referrer');
+        return res.redirect(302,data.href);
+      }
       return res.json(data ?? {});
     } catch (error) {
       const code = Number(error.status || error.statusCode);

@@ -95,7 +95,7 @@ export default function Campus() {
 
   return <GameInvitationProvider key={user?.id || "anon"} user={user}><div className="tx">
     <a href="#tx-main" className="tx-skip">Saltar al contenido</a>
-    <CampusHeader user={user} section={section} pathname={pathname} onLogout={logout} logging={logging}/>
+    <CampusHeader user={user} section={section} pathname={pathname} onLogout={logout} logging={logging} notice={notice}/>
     <main className="tx-main" id="tx-main" tabIndex={-1}>
       {error ? <section className="tx-panel tx-load-error"><ErrorBox message={error}/><Button onClick={() => window.location.reload()}>Volver a cargar</Button></section>
         : !user || !data ? <div className="tx-loading" role="status"><span aria-hidden="true"/>Cargando tu espacio de formación…</div>

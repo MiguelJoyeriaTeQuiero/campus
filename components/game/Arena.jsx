@@ -4,6 +4,7 @@ import {useCallback, useEffect, useRef, useState, useTransition} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {openGame} from './launch';
+import PlayerQuestion from './PlayerQuestion';
 import './arena.css';
 import {api, rehearsalApi, recoverSeat, Header, Icon, letters, Loading, Note, Shape} from './shared';
 
@@ -136,36 +137,29 @@ function Ranking({s,podium}) {
 }
 
 function Question({s,host,remaining,busy,answer}) {
-  const q=s.question,revealed=s.phase==='reveal',voted=s.me?.answered;
-  const result=s.me&&revealed?(s.me.optionIndex==null?'Tiempo agotado':s.me.optionIndex===q.correctIndex?'¡Respuesta correcta!':'Esta vez no ha sido'):null;
-  return <section className={'g-question-stage'+(!host?' g-handset':'')}>
+  if (!host) return <PlayerQuestion s={s} remaining={remaining} busy={busy} answer={answer}/>;
+  const q=s.question,revealed=s.phase==='reveal';
+  return <section className="g-question-stage">
     <div className="g-round-stats">
       <strong>Pregunta {s.questionIndex+1} <span>de {s.questionCount}</span></strong>
-      <span>{host?<><Icon name="people" size={17}/> {s.answeredCount} de {s.playerCount} respuestas</>:s.me.name}</span>
+      <span><Icon name="people" size={17}/> {s.answeredCount} de {s.playerCount} respuestas</span>
     </div>
     <div className="g-stage-question">
       <div><p className="g-kicker">{revealed?'Respuesta de la ronda':'Responde en directo'}</p><h1>{q.text}</h1></div>
       {!revealed&&<div role="timer" aria-label={remaining+' segundos'} className={'g-timer'+(remaining<=5?' g-last-seconds':'')}><strong>{remaining}</strong><small>s</small></div>}
       <div className="g-time-track" aria-hidden="true"><i style={{width:(revealed?100:remaining/q.seconds*100)+'%'}}/></div>
     </div>
-    {voted&&!revealed&&!host?<div className="g-card g-submitted" role="status">
-      <span className="g-signal-orbit"><Icon name="check" size={27}/></span><h2>Respuesta enviada</h2>
-      <p>Has elegido {letters[s.me.optionIndex]} · {q.options[s.me.optionIndex]}</p><small>Tu puntuación aparecerá al cerrar la ronda.</small>
-    </div>:<>
-      {result&&<div className={'g-feedback '+(s.me.optionIndex===q.correctIndex?'g-hit':'')} role="status"><strong>{result}</strong><span>+{s.me.earned||0} puntos</span></div>}
-      <div className="g-answer-grid">{q.options.map((option,i)=>{
-        const correct=revealed&&q.correctIndex===i;
-        const cn='g-option g-color-'+i+(revealed&&!correct?' g-dim':'')+(correct?' g-correct':'');
-        const body=<>
-          <span className="g-option-shape" aria-hidden="true"><Shape index={i}/><small>{letters[i]}</small></span>
-          <span className="g-option-text"><small>{letters[i]}</small><strong>{option}</strong></span>
-          {correct&&<span className="g-correct-label"><Icon name="check" size={16}/> Correcta</span>}
-          {revealed&&host&&<span className="g-votes">{s.counts[i]} <small>{s.counts[i]===1?'voto':'votos'}</small></span>}
-        </>;
-        return !host&&!revealed?<button type="button" className={cn} key={i} disabled={busy||remaining<=0} onClick={()=>answer(i)} aria-label={'Respuesta '+letters[i]+': '+option}>{body}</button>:<div className={cn} key={i}>{body}</div>;
-      })}</div>
-      {revealed&&q.explanation&&<div className="g-explanation"><Icon name="book"/><p>{q.explanation}</p></div>}
-    </>}
+    <div className="g-answer-grid">{q.options.map((option,i)=>{
+      const correct=revealed&&q.correctIndex===i;
+      const cn='g-option g-color-'+i+(revealed&&!correct?' g-dim':'')+(correct?' g-correct':'');
+      return <div className={cn} key={i}>
+        <span className="g-option-shape" aria-hidden="true"><Shape index={i}/><small>{letters[i]}</small></span>
+        <span className="g-option-text"><small>{letters[i]}</small><strong>{option}</strong></span>
+        {correct&&<span className="g-correct-label"><Icon name="check" size={16}/> Correcta</span>}
+        {revealed&&<span className="g-votes">{s.counts[i]} <small>{s.counts[i]===1?'voto':'votos'}</small></span>}
+      </div>;
+    })}</div>
+    {revealed&&q.explanation&&<div className="g-explanation"><Icon name="book"/><p>{q.explanation}</p></div>}
   </section>;
 }
 export default function Arena({sessionId,host,userId,rehearsalRoute=false}){
