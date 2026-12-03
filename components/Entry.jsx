@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './training/ui';
+import { Wordmark } from './Wordmark';
 import './entry.css';
 
 const profiles = [
@@ -137,7 +138,7 @@ export default function Entry({ access = false }) {
   const loginUrl = next === '/campus' ? '/acceso' : '/acceso?next=' + encodeURIComponent(next);
   return <div className={'entry-page' + (access ? '' : ' cover-page')}>
     <header className="entry-mast"><div className="entry-shell entry-mast-inner">
-      <Link className="entry-logo" href="/" aria-label="Te Quiero, inicio"><img src="/marca/logo.svg" width="174" height="34" alt="Te Quiero"/></Link>
+      <Link className="entry-logo" href="/" aria-label="Te Quiero, inicio"><Wordmark/></Link>
       {access ? <Link className="entry-back" href="/"><Icon name="back" size={17}/> Volver al inicio</Link> : <>
         <span className="cover-brand-section">Campus de formación</span>
         <a className="entry-back cover-explore" href="#explorar">Explorar <Icon name="down" size={15}/></a>

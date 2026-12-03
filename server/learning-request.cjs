@@ -2,7 +2,7 @@
 
 const {campusWebRequest,readCommand}=require('./campus-web-request.cjs');
 const {statusError}=require('./request-origin.cjs');
-const {visibleCourses,visibleCourse,moveCourseLesson}=require('./training.cjs');
+const {coursesForActor,visibleCourses,visibleCourse,moveCourseLesson}=require('./training.cjs');
 const {courseLessonOrder,courseVideoReference}=require('./course-lessons.cjs');
 const {materialHref}=require('./material-links.cjs');
 const {store}=require('./store.cjs');
@@ -43,21 +43,33 @@ function isStale(previous,event) {
   return event.startedAt<previous.startedAt || (event.startedAt===previous.startedAt && event.sessionId<previous.sessionId);
 }
 
+async function readPlayback(actor,campusStore,training,home=false) {
+  requireRole(actor,'employee');
+  const [state,visible]=await Promise.all([
+    campusStore.read('learning-progress:'+actor.id,{items:[]}), training || visibleCourses(campusStore,actor)
+  ]);
+  if (!state.items.length) return {items:[]};
+  const courses=training ? coursesForActor(visible,actor) : visible;
+  const byId=new Map(courses.map(c=>[c.id,c]));
+  const items=[];
+  for (const row of state.items) {
+    if (home && (row.completed || !(row.seconds>0))) continue;
+    const course=byId.get(row.courseId);
+    const video=course && playable(course,row.materialId);
+    if (video && row.source===video.source) items.push(publicPosition(course,video,row));
+  }
+  items.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  return {items:home?items.slice(0,1):items};
+}
+
 function progressRequest(request,campusStore=store) {
   return campusWebRequest(request,campusStore,async actor=>{
     requireRole(actor,'employee');
     const section='learning-progress:'+actor.id;
     if (request.method==='GET') {
-      const [courses,state]=await Promise.all([visibleCourses(campusStore,actor),campusStore.read(section,{items:[]})]);
-      const byId=new Map(courses.map(c=>[c.id,c]));
-      const items=[];
-      for (const row of state.items) {
-        const course=byId.get(row.courseId);
-        const video=course && playable(course,row.materialId);
-        if (video && row.source===video.source) items.push(publicPosition(course,video,row));
-      }
-      items.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
-      return {items};
+      const home=new URL(request.url).searchParams.get('view')==='home';
+      const progress=await readPlayback(actor,campusStore,null,home);
+      return home ? {accountId:actor.id,role:actor.role,...progress} : progress;
     }
     if (request.method!=='PUT') throw statusError(405,'Método no disponible.');
     const body=await readCommand(request,8192);
@@ -103,4 +115,4 @@ function lessonOrderRequest(request,campusStore=store) {
   });
 }
 
-module.exports={progressRequest,lessonOrderRequest};
+module.exports={progressRequest,lessonOrderRequest,readPlayback};

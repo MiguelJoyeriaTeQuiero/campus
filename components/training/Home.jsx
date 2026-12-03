@@ -1,18 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { dateLabel, durationLabel, Empty, EnrollmentStatus, Icon, money, Status, txHref } from "./ui";
-import { CareerRecord } from "./CareerRecord";
-import { GameHistory } from "./GameHistory";
-import { DateTile } from "./Editions";
-import {materialAnchor,useCourseProgress,videoTime} from "./course-progress";
+import { dateLabel, durationLabel, Empty, Icon, money, Status, txHref } from "./ui";
+import { DateTile } from "./DateTile";
+import {materialAnchor,videoTime} from "./course-progress";
 import {useAppearance} from "./appearance-context";
-import {coverStyle,getEarnedBadges,sectionChoices,shortcutLink} from "./appearance-options";
-import {AwardMedal} from "./AwardMedal";
-import {Picture} from "./ProfilePicture";
+import {sectionChoices,shortcutLink} from "./appearance-options";
 import {StudentHero,StudentExperiences} from "./StudentActivities";
-import {CompetencyMap} from "./CompetencyMap";
-import {useCampusActivity} from "./use-campus-activity";
+import {useHomeActivity} from "./use-campus-activity";
 import "./learning.css";
 import "./personal-home.css";
 
@@ -121,11 +116,6 @@ function StudentBlock({type,unfinished,progress,path,agenda}) {
   }
 }
 
-function PersonalCover({preferences,customCover}) {
-  if (preferences.cover==="wave") return null;
-  return <span aria-hidden="true" className="personal-cover-art" style={coverStyle(preferences,customCover)}/>;
-}
-
 function StudentShortcuts({shortcuts,procedures}) {
   const links=shortcuts.flatMap(shortcut=>{
     const item=shortcut.type==="section" ? sectionChoices.find(s=>s.id===shortcut.id) : procedures.find(p=>p.id===shortcut.id);
@@ -138,36 +128,16 @@ function StudentShortcuts({shortcuts,procedures}) {
   </nav>;
 }
 
-export function Dashboard({ data, admin, user }) {
+export function Dashboard({ data, admin, user, home, onSessionExpired }) {
   const {preferences,customCover,procedures}=useAppearance();
-  const activity=useCampusActivity(user.id,"home");
-  const progress=useCourseProgress(!admin);
+  const {activity,progress}=useHomeActivity(user,home,onSessionExpired);
   const unfinished=progress.items?.find(item=>!item.completed && item.seconds>0);
-  const mine = data.enrollments.filter(row => row.personId === data.me?.id);
-  const assigned = new Set(mine.map(row => row.editionId));
-  const open = data.editions.filter(e => e.status !== "closed" && (admin || assigned.has(e.id)))
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Atlantic/Canary" });
-  const agenda = open.filter(e => e.endDate >= day);
-  const featured = agenda.find(e => e.status === "active") || agenda[0];
-  const pending = data.requests.filter(r => r.status === "pending" && (admin || r.personId === data.me?.id));
-  const overdue = open.filter(e => e.endDate <= day);
-  const courses = data.courses.filter(c => c.active !== false);
-  const achieved = mine.filter(r => r.accredited);
-  const accreditedHours = achieved.reduce((total, r) => total + Number(data.editions.find(e => e.id === r.editionId)?.hours ?? data.courses.find(c => c.id === r.courseId)?.hours ?? 0), 0);
-  const name = (user.name || user.email).split(/[ @]/)[0];
-  const assignedCourses=data.assignments?.[data.me?.id];
-  const officialPath=assignedCourses?.length ? {title:data.me.position || "Formación obligatoria",total:assignedCourses.length,completed:assignedCourses.filter(r=>r.status==="credited").length} : null;
-  const path = officialPath || data.pathways.find(p => p.completed < p.total) || data.pathways[0];
-  const recommended = (data.me?.career?.recommendations || []).map(([courseId, source]) => ({
-    course: data.courses.find(c => c.id === courseId && c.active), source,
-  })).filter(item => item.course);
-
-  const action=courses.length?{label:"Nueva convocatoria",route:"convocatorias/nueva",icon:"add"}:
-    data.courses.length?{label:"Abrir catálogo",route:"catalogo",icon:"arrow"}:{label:"Crear primera formación",route:"catalogo/nueva",icon:"add"};
-  const starter=data.me?.careerLevel==="adaptation" || /^(n0\b|adaptación\b|etapa de entrada\b)/i.test(data.me?.level || "");
+  const {agenda,featured,pendingCount,overdueCount,path,starter,recommended=[]}=data;
+  const name=(user.name || user.email).split(/[ @]/)[0];
+  const action=data.hasActiveCourse?{label:"Nueva convocatoria",route:"convocatorias/nueva",icon:"add"}:
+    data.hasAnyCourse?{label:"Abrir catálogo",route:"catalogo",icon:"arrow"}:{label:"Crear primera formación",route:"catalogo/nueva",icon:"add"};
   const blockProps={unfinished,progress,path,agenda};
-  const adminDescription = courses.length ? "Organiza las sesiones del equipo y revisa las tareas que necesitan tu atención." : "Empieza por el catálogo. Desde cada curso podrás programar sesiones e inscribir a tu equipo.";
+  const adminDescription=data.hasActiveCourse ? "Organiza las sesiones del equipo y revisa las tareas que necesitan tu atención." : "Empieza por el catálogo. Desde cada curso podrás programar sesiones e inscribir a tu equipo.";
   const support=activity.result?.support;
   const supportDetail=support ? (support.peopleNeedingSupport
     ? support.peopleNeedingSupport+(support.peopleNeedingSupport===1?" persona necesita apoyo":" personas necesitan apoyo")+" · "+support.stepsNeedingSupport+(support.stepsNeedingSupport===1?" paso":" pasos")
@@ -188,13 +158,13 @@ export function Dashboard({ data, admin, user }) {
     </StudentHero>}
 
     <Indicators label={admin ? "Actividad del plan" : "Mi formación en cifras"} items={admin ? [
-      [data.people.filter(p => p.active !== false).length, "Personas activas"],
-      [open.length, "Convocatorias abiertas"],
-      [pending.length, "Solicitudes pendientes"],
-      [money(data.budget?.planned), "Coste previsto"]
+      [data.peopleCount, "Personas activas"],
+      [data.openCount, "Convocatorias abiertas"],
+      [pendingCount, "Solicitudes pendientes"],
+      [money(data.plannedCost), "Coste previsto"]
     ] : [
-      [mine.length, "Inscripciones"], [achieved.length, "Acreditaciones"],
-      [pending.length, "Solicitudes pendientes"], [accreditedHours.toLocaleString("es-ES") + " h", "Horas acreditadas"]
+      [data.enrollmentCount, "Inscripciones"], [data.accreditedCount, "Acreditaciones"],
+      [pendingCount, "Solicitudes pendientes"], [data.accreditedHours.toLocaleString("es-ES") + " h", "Horas acreditadas"]
     ]} />
 
     {admin ? <div className="learn-grid">
@@ -210,8 +180,8 @@ export function Dashboard({ data, admin, user }) {
         <section className="tx-panel learn-panel">
           <div className="learn-panel-head"><h2>Gestión del equipo</h2></div>
           <ActionRow href={txHref("apoyo")} icon="checklist" title="¿Dónde se atasca el equipo?" detail={supportDetail}/>
-            <ActionRow href={txHref("solicitudes")} icon="solicitudes" title="Revisar solicitudes" detail={pending.length === 0 ? "Todo al día" : pending.length === 1 ? "1 solicitud pendiente" : pending.length + " solicitudes pendientes"} />
-            {overdue.length > 0 && <ActionRow href={txHref("convocatorias/" + overdue[0].id)} icon="checklist" title="Cerrar convocatorias" detail={overdue.length === 1 ? "1 sesión ha llegado a su fecha de fin" : overdue.length + " sesiones han llegado a su fecha de fin"} />}
+            <ActionRow href={txHref("solicitudes")} icon="solicitudes" title="Revisar solicitudes" detail={pendingCount === 0 ? "Todo al día" : pendingCount === 1 ? "1 solicitud pendiente" : pendingCount + " solicitudes pendientes"} />
+            {overdueCount > 0 && <ActionRow href={txHref("convocatorias/" + data.firstOverdueId)} icon="checklist" title="Cerrar convocatorias" detail={overdueCount === 1 ? "1 sesión ha llegado a su fecha de fin" : overdueCount + " sesiones han llegado a su fecha de fin"} />}
             <ActionRow href={txHref("personas")} icon="personas" title="Gestionar plantilla" detail="Altas, accesos y expedientes" />
             <ActionRow href="/acceso" icon="camino" title="Acceso de estudiante" detail="Entrar con otra cuenta" />
           <ActionRow href={txHref("retos")} icon="directo" title="Retos por turnos" detail="Publicar un reto y consultar resultados"/>
@@ -260,76 +230,3 @@ export function Dashboard({ data, admin, user }) {
 const recommendationImages = {
   inventarios: "/fotos/mesa-taller.webp", "proto-tie-003": "/fotos/joya-oro.webp", "proto-tra-020": "/fotos/vitrina.webp",
 };
-
-function StudentRecordHeader({person,preferences,customCover,profileImage,favorite}) {
-  const initials=(person?.name || "").trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
-  return <header className={"learn-hero personal-record-hero"+(preferences.cover!=="wave"?" personal-photo-hero":"")}>
-    <PersonalCover preferences={preferences} customCover={customCover}/>
-    <div className="personal-record-identity">
-      <div className="personal-avatar-wrap">
-        <span className="personal-avatar" aria-hidden="true"><Picture image={profileImage} initials={initials}/></span>
-        {favorite && <span className="personal-avatar-badge" role="img" aria-label={"Insignia favorita, "+favorite.title} title={favorite.title}><AwardMedal title={favorite.title}/></span>}
-      </div>
-      <div className="learn-hero-copy">
-        {person?.center && <span className="learn-section-label">{person.center}</span>}
-        <h1>Mi expediente</h1>
-        <p>{[person?.name,person?.position,person?.level].filter(Boolean).join(" · ")}</p>
-      </div>
-    </div>
-    <Link className="tx-button light personal-appearance-link" href={txHref("cuenta/apariencia")}><Icon name="edit" size={16}/> Apariencia</Link>
-  </header>;
-}
-
-function BadgeDisplay({badges,favorite}) {
-  if (!badges.length) return null;
-  return <section className="tx-panel personal-showcase">
-    <div className="learn-panel-head"><h2>Mi vitrina</h2><Link className="tx-link" href={txHref("cuenta/apariencia")}>Elegir insignias <Icon name="arrow" size={16}/></Link></div>
-    <ul className="personal-showcase-list">
-      {badges.map(badge=><li key={badge.id}><AwardMedal title={badge.title}/><div>
-        <h3>{badge.title}</h3>{badge.description && <p>{badge.description}</p>}
-        {favorite?.id===badge.id && <small><Icon name="award" size={14}/> Mi favorita</small>}
-      </div></li>)}
-    </ul>
-  </section>;
-}
-
-export function MyRecord({ data,user }) {
-  const {preferences,customCover,profileImage}=useAppearance();
-  const activity=useCampusActivity(user.id,"record");
-  const earned=getEarnedBadges(data.me);
-  const featuredBadges=preferences.featuredBadges.map(id=>earned.find(badge=>badge.id===id)).filter(Boolean);
-  const favorite=earned.find(badge=>badge.id===preferences.favoriteBadge);
-  const mine = data.enrollments.filter(r => r.personId === data.me?.id);
-  const requests = data.requests.filter(r => r.personId === data.me?.id);
-  const editions = new Map(data.editions.map(e => [e.id, e]));
-  const courses = new Map(data.courses.map(c => [c.id, c]));
-  const rows = mine.map(row => ({ row, course: courses.get(row.courseId), edition: editions.get(row.editionId) }))
-    .sort((a, b) => (b.edition?.startDate || "").localeCompare(a.edition?.startDate || ""));
-
-  return <div className="learn-record">
-    <StudentRecordHeader person={data.me} preferences={preferences} customCover={customCover} profileImage={profileImage} favorite={favorite}/>
-    <CompetencyMap data={data} competencies={activity.result?.competencies} activitiesLoading={activity.loading} activitiesError={activity.error} onRetry={activity.retry}/>
-    <BadgeDisplay badges={featuredBadges} favorite={favorite}/>
-    {data.me?.prototypeLearner && <p className="learn-sample-note">Este expediente incluye acreditaciones y solicitudes de ejemplo del itinerario de tienda.</p>}
-    <div className="learn-grid">
-      <section className="tx-panel learn-panel">
-        <div className="learn-panel-head"><h2>Historial de formación</h2><Link className="tx-link" href={txHref("validaciones")}>Mis prácticas en tienda <Icon name="arrow" size={16}/></Link></div>
-        {rows.length ? <ul className="learn-list">{rows.map(({ row, course, edition }) =>
-          <li key={row.id}><Link className="learn-session" href={txHref("catalogo/" + row.courseId)}>
-            <span className="learn-icon"><Icon name={row.accredited ? "award" : "catalogo"} size={19} /></span>
-            <span><b>{course?.title || edition?.title}</b><small>{[edition && dateLabel(edition.startDate,false,edition.startPrecision), durationLabel(edition?.hours ?? course?.hours), row.attendance != null && "Asistencia " + row.attendance + " %", row.expiresOn && "Válida hasta el " + dateLabel(row.expiresOn,false,edition?.endPrecision)].filter(Boolean).join(" · ")}</small></span>
-            <EnrollmentStatus row={row} edition={edition} />
-          </Link></li>
-        )}</ul> : <Empty title="Aún no tienes inscripciones" />}
-      </section>
-      <section className="tx-panel learn-panel">
-        <div className="learn-panel-head"><h2>Mis solicitudes</h2></div>
-        {requests.length ? <ul className="learn-list">{requests.map(r => <li key={r.id} className="learn-request">
-          <span><b>{courses.get(r.courseId)?.title || "Formación solicitada"}</b><small>{r.decisionNote || r.reason}</small></span><Status value={r.status} />
-        </li>)}</ul> : <Empty title="Sin solicitudes"><Link className="tx-link" href={txHref("catalogo")}>Explorar el catálogo</Link></Empty>}
-      </section>
-    </div>
-    <CareerRecord person={data.me} courses={data.courses} />
-    <GameHistory />
-  </div>;
-}

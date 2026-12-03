@@ -1,5 +1,7 @@
 'use strict';
 
+const {actorRpc}=require('./helpers/actor-rpc.cjs');
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
@@ -25,6 +27,7 @@ async function setup(t,demo=true) {
   // The actual adapter performs the row conversion, partition selection and retry.
   const db=createStore(async(name,p)=>{
     const saved=sections.get(p.p_section);
+    if (name==='tq_actor') return actorRpc(sections,p);
     if (name==='tq_read') {
       if (!saved) return null;
       const state=structuredClone(saved);

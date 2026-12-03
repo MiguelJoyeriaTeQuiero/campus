@@ -77,7 +77,6 @@ button.g-player-choice:not(:disabled):active { background: #e4f2f9; }
 }
 @media (max-width: 360px) {
   .g-live-room:has(.g-player) .g-header-in { min-height: 60px; }
-  .g-live-room:has(.g-player) .g-brand img { width: 140px; }
   .g-live-room .g-arena.g-player { padding: 12px 10px 24px; }
   .g-player-context { margin-bottom: 8px; }
   .g-player-prompt { padding: 14px 16px 18px; }

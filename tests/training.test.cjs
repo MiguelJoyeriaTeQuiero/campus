@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { handleTraining, findTrainingPerson } = require('../server/training.cjs');
+const { handleTraining, findTrainingPerson, visibleCourse, visibleCourses } = require('../server/training.cjs');
 const admin = {id:'personas',role:'admin',name:'Personas'};
 const existingMode=process.env.TQ_DEMO;
 test.beforeEach(()=>{delete process.env.TQ_DEMO;});
@@ -24,6 +24,47 @@ function service() {
   const call=(method,path,body,actor=admin)=>handleTraining({method,parts:path.split('/'),body,actor,store});
   return {store,call};
 }
+test('la consulta directa de cursos conserva la visibilidad de los itinerarios, del plan y de los materiales',async()=>{
+  const person={id:'ana',role:'employee',email:'ana@example.test',active:true,position:'Venta',jobId:'puesto'};
+  const ids=['publico','inscrito','itinerario','comun','puesto','oculto'];
+  const courses=ids.map(id=>({id,code:id,title:id,active:id==='publico',
+    materials:[{id:'visible'},{id:'borrador',hidden:true}],materialOrder:['borrador','visible']}));
+  const state={people:[person],courses,enrollments:[{courseId:'inscrito',personId:person.id},{courseId:'oculto',personId:'otra'}],
+    pathways:[{position:'Ventas',positionAliases:['Venta'],courseIds:['itinerario']}],
+    careerPlan:{common:[{code:'comun'}],jobs:[{id:'puesto',blocks:[{requirements:[{code:'puesto'}]}]}]}};
+  const store={read:async()=>state};
+  assert.deepEqual((await visibleCourses(store,person)).map(c=>c.id),ids.slice(0,-1));
+  assert.deepEqual((await visibleCourses(store,admin)).map(c=>c.id),ids);
+  for (const id of ids.slice(0,-1)) {
+    const course=await visibleCourse(store,person,id);
+    assert.deepEqual(course.materialOrder,['visible']);
+    assert.deepEqual(course.materials,[{id:'visible'}]);
+  }
+  assert.deepEqual((await visibleCourse(store,admin,'oculto')).materialOrder,['borrador','visible']);
+  await assert.rejects(visibleCourse(store,person,'oculto'),{status:404});
+  person.active=false;
+  await assert.rejects(visibleCourse(store,person,'publico'),{status:403});
+});
+test('el arranque devuelve la cuenta y la misma vista autorizada en una lectura', async () => {
+  const {call,store}=service();
+  const person=await call('POST','people',{name:'Lara',email:'lara@example.com',position:'Venta'});
+  await call('POST','people',{name:'Juan',email:'juan@example.com',position:'Venta'});
+  let reads=0;
+  const originalRead=store.read;
+  store.read=(...args)=>{reads++;return originalRead(...args);};
+  for (const actor of [admin,{id:person.id,name:person.name,role:'employee',email:person.email}]) {
+    const snapshot=await call('GET','snapshot',null,actor);
+    reads=0;
+    const result=await call('GET','bootstrap',null,{...actor,privateField:'fuera de la respuesta'});
+    assert.equal(reads,1);
+    assert.deepEqual(result.snapshot,snapshot);
+    assert.deepEqual(result.user,{id:actor.id,name:actor.name,email:actor.email,role:actor.role});
+  }
+  reads=0;
+  await assert.rejects(call('GET','bootstrap',null,null),{status:401});
+  await assert.rejects(call('GET','bootstrap',null,{role:'guest'}),{status:403});
+  assert.equal(reads,0);
+});
 test('un alta manual alimenta el catálogo, la convocatoria y el expediente individual', async () => {
   const {store,call}=service();
   const person=await call('POST','people',{name:'Lara',email:'LARA@example.com',center:'Tacoronte',position:'Venta'});

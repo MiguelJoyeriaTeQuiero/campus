@@ -13,8 +13,7 @@
 .entry-shell { width: min(1340px,calc(100% - 2 * var(--entry-gutter))); margin-inline: auto; }
 .entry-mast { background: white; border-bottom: 1px solid var(--entry-rule); }
 .entry-mast-inner { display: flex; justify-content: space-between; align-items: center; min-height: 80px; gap: 16px; }
-.entry-logo, .entry-logo img { display: block; }
-.entry-logo img { width: 174px; height: auto; }
+.entry-logo { display: inline-flex; min-height: 44px; align-items: center; }
 .entry-back, .entry-text-button, .entry-other-login summary {
   display: inline-flex; gap: 8px; align-items: center; min-height: 44px;
   color: var(--navy); font-size: 13px; font-weight: 600; text-decoration: none;
@@ -80,7 +79,6 @@
 .entry-access .entry-error { margin-top: 16px; color: #8b332c; border-left: 3px solid #bc796e; padding-left: 11px; }
 @media (max-width: 760px) {
   .entry-mast-inner { min-height: 65px; }
-  .entry-logo img { width: 142px; }
   .entry-main { min-height: calc(100svh - 65px); padding-top: 38px; }
   .entry-lead { margin-top: 12px; }
   .entry-profiles { margin-top: 19px; }
@@ -164,7 +162,6 @@
   .cover-directory h2 { margin-bottom: 12px; }
 }
 @media (max-width: 350px) {
-  .entry-logo img { width: 120px; }
   .entry-mast-inner { gap: 10px; }
   .entry-back { gap: 5px; font-size: 12px; }
 }

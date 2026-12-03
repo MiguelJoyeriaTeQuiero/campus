@@ -35,7 +35,7 @@ async function setup() {
       method,headers:{host:'127.0.0.1:3000',origin:source,'content-type':'application/json','x-tq-peer-address':'127.0.0.1',cookie},
       body:body===undefined?undefined:JSON.stringify(body)
     });
-    const handler=path==='progreso'?progressRequest:lessonOrderRequest;
+    const handler=path.split('?')[0]==='progreso'?progressRequest:lessonOrderRequest;
     const response=await handler(request,store);
     return {status:response.status,body:await response.json()};
   }
@@ -58,6 +58,8 @@ test('la reproducción se recupera por persona y vídeo y respeta los permisos a
   assert.deepEqual((await read(other)).body.items,[]);
   assert.equal((await call('progreso','PUT',employee,command,'https://otro.example')).status,403);
   assert.deepEqual((await read()).body,{items:[]});
+  assert.deepEqual((await call('progreso?view=home','GET',employee)).body,{accountId:'celia',role:'employee',items:[]});
+  assert.equal((await call('progreso?view=home','GET',admin)).status,403);
   const saved=await save({accountId:'celia',personId:'marta'});
   assert.equal(saved.status,200);
   assert.equal(saved.body.item.title,link.title);

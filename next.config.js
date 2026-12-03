@@ -10,6 +10,10 @@ const config = {
 };
 
 module.exports = phase => {
+  const localSlot = process.env.TQ_LOCAL_BUILD_SLOT;
+  if (process.env.TQ_LOCAL_PRODUCTION === '1' && /^\d{1,5}-[0-9a-f]{12}$/.test(localSlot || '')) {
+    return { ...config, distDir: '.next-dev/release-' + localSlot };
+  }
   const demoPort = process.env.TQ_DEMO_DEV_PORT;
   if (phase === PHASE_DEVELOPMENT_SERVER && /^\d{1,5}$/.test(demoPort || '')) {
     return { ...config, distDir: '.next-dev/demo-' + demoPort };

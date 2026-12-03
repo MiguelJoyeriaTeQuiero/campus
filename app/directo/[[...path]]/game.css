@@ -41,9 +41,10 @@
 .g-container { padding-block: clamp(28px, 4vw, 62px); }
 .g-container.g-narrow { max-width: 800px; padding-block: clamp(42px, 8vh, 110px); }
 .g-header { position: relative; background: #fff; z-index: 2; border-bottom: 1px solid #e1e9ee; }
+.g-header.g-inverse { background: #0c293c; color: white; border-color: #244658; }
+.g-header.g-inverse :is(.g-text-link,.g-link-btn,.g-invert-link) { color: white; }
 .g-header-in { min-height: 80px; display: flex; align-items: center; }
 .g-brand { display: flex; flex: none; align-items: center; padding-block: 16px; }
-.g-brand img { display: block; width: 174px; height: auto; }
 .g-wordmark { margin-left: 22px; padding: 4px 0 4px 20px; border-left: 1px solid #d8e2e8; font-size: 14px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
 .g-head-right { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; }
 .g-text-link, .g-link-btn, .g-invert-link {
@@ -182,7 +183,6 @@
 }
 @media (max-width: 600px) {
   .g-header-in { min-height: 75px; }
-  .g-brand img { width: 170px; }
   .g-wordmark { display:none; }
   .g-head-right { gap: 3px 11px; }
   .g-head-right .g-text-link:last-child:not(:first-child) { padding-left: 0; border-left: 0; }

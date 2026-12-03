@@ -2,15 +2,17 @@
 
 const http = require('node:http');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
 
 async function start() {
   const mode = process.argv[2] || 'start';
   const demo = mode === 'demo' || mode === 'demo:lan';
-  const development = mode === 'dev' || (demo && process.env.TQ_DEMO_PRODUCTION !== '1');
+  const localBuild = process.env.TQ_LOCAL_PRODUCTION === '1' && mode !== 'dev';
+  const development = !localBuild && (mode === 'dev' || (demo && process.env.TQ_DEMO_PRODUCTION !== '1'));
   const dir = path.resolve(__dirname, '..');
   process.chdir(dir);
   // Load the same local environment files as Next before constructing the API services.
-  require('@next/env').loadEnvConfig(dir, development);
+  require('@next/env').loadEnvConfig(dir, development || localBuild);
   if (demo) {
     process.env.TQ_DEMO = '1';
     process.env.TQ_DEMO_DATA ??= 'prototipo';
@@ -23,13 +25,31 @@ async function start() {
   process.env.NODE_ENV = development ? 'development' : 'production';
   process.env.TQ_DEMO_DEV_PORT = demo && development ? String(port) : '';
   process.env.NEXT_TELEMETRY_DISABLED ??= '1';
+  const server = http.createServer();
+  const listen = () => new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, () => { server.off('error', reject); resolve(); });
+  });
+  const preparing = (_req, res) => {
+    res.writeHead(503, {'Retry-After':'2', 'Cache-Control':'no-store', 'Content-Type':'text/plain; charset=utf-8'});
+    res.end('Preparando el campus…');
+  };
+  if (localBuild) {
+    // Reserve this port and its build until shutdown, including across simultaneous launches.
+    server.on('request', preparing);
+    await listen();
+    const slot = port + '-' + createHash('sha256').update(host).digest('hex').slice(0,12);
+    process.env.TQ_LOCAL_BUILD_SLOT = slot;
+    await require('./local-build.cjs').prepareLocalBuild(dir, slot);
+  }
   const next = require('next');
   const nextApp = next({dev: development, dir, hostname: host, port, webpack: true});
   const { createBackend } = require('../server/backend.cjs');
   const backend = await createBackend();
   await nextApp.prepare();
   const handle = nextApp.getRequestHandler();
-  const server = http.createServer((req, res) => {
+  server.off('request', preparing);
+  server.on('request', (req, res) => {
     if (/^\/api(?:\/|\?|$)/.test(req.url)) {
       backend.handler(req, res);
       return;
@@ -43,10 +63,7 @@ async function start() {
     });
   });
   server.on('upgrade', nextApp.getUpgradeHandler());
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(port, host, resolve);
-  });
+  if (!localBuild) await listen();
   console.log('Te Quiero Formación disponible en http://' + (host === '0.0.0.0' ? 'localhost' : host) + ':' + port);
   if (process.env.TQ_OPEN_BROWSER === '1' && process.platform === 'win32') {
     const opener = require('node:child_process').spawn('rundll32.exe', [

@@ -19,8 +19,6 @@
 .mg-material-tools .tx-icon-button { width: 36px; height: 36px; }
 .mg-material-tools .tx-link { margin-inline-start: 6px; }
 .mg-material-tools .mg-up { transform: rotate(180deg); }
-.mg-progress-error { margin-block: 10px; font-size: 13px; color: var(--mut); }
-.mg-progress-error .tx-link { margin-inline-start: 6px; }
 .mg-video-open:disabled { cursor: progress; }
 @media (max-width: 550px) {
   .mg-material-row:has(.mg-video) { align-items: flex-start; }

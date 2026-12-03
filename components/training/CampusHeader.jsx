@@ -7,6 +7,7 @@ import { GameInvitationBell } from "./GameInvitations";
 import { Picture, ProfilePictureEditor } from "./ProfilePicture";
 import { useAppearance } from "./appearance-context";
 import { AwardMedal } from "./AwardMedal";
+import { Wordmark } from "../Wordmark";
 
 const profileImagePath = "/campus/cuenta/imagen";
 const appearancePath = "/campus/cuenta/apariencia";
@@ -58,17 +59,18 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   const items = sectionsFor(user?.role);
   const current = section === "practica" ? "catalogo" : section;
   const employee = user?.role === "employee";
+  const accountId = user?.id, role = user?.role;
   const initials = (user?.name || user?.email || "").trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
 
   useEffect(() => {
-    if (!user) return;
+    if (!accountId) return;
     const controller=new AbortController(), revision=++imageRevision.current;
     fetch(profileImagePath,{signal:controller.signal,cache:"no-store"})
       .then(async res=>{if (!res.ok) throw Error(); return res.json();})
-      .then(result=>{if (revision===imageRevision.current) setImage(result.image);})
+      .then(result=>{if (!controller.signal.aborted && revision===imageRevision.current) setImage(result.image);})
       .catch(()=>{});
     return ()=>controller.abort();
-  },[user,setImage]);
+  },[accountId,role,setImage]);
 
   function editImage() {
     setAccountOpen(false);
@@ -97,6 +99,7 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   useEffect(() => {
     setAccountOpen(false);
     setNavOpen(false);
+    setEditing(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -140,12 +143,12 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   return <header className="tx-header">
     <div className="tx-navwrap">
       <Link href="/campus" aria-label="Te Quiero, inicio del campus" className="tx-brand">
-        <img src="/marca/logo.svg" width="174" height="34" alt="Te Quiero"/>
+        <Wordmark/>
       </Link>
       {user && <>
         <nav ref={desktopNav} className="tx-nav" aria-label="Campus"><NavItems items={items} current={current}/></nav>
         <div className={"tx-header-tools" + (employee ? " has-invitations" : "")}>
-          {employee ? <GameInvitationBell/> : <Link className="tx-game-link" href="/directo"><Icon name="broadcast" size={16}/> TQ en directo</Link>}
+          {employee ? <GameInvitationBell key={pathname}/> : <Link className="tx-game-link" href="/directo"><Icon name="broadcast" size={16}/> TQ en directo</Link>}
           <button className="tx-menu-trigger" ref={navButton} type="button" aria-label="Abrir menú de navegación" aria-expanded={navOpen} aria-haspopup="dialog" aria-controls={navOpen?"campus-navigation":undefined}
             onClick={() => { setAccountOpen(false); setNavOpen(true); }}>
             <Icon name="menu" size={20}/><span>Menú</span>
@@ -171,7 +174,7 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
           }}>
           <div className="tx-sheet-heading">
             <Link className="tx-brand" href="/campus" aria-label="Te Quiero, inicio del campus" onClick={dismissNavigation}>
-              <img src="/marca/logo.svg" width="174" height="34" alt="Te Quiero"/>
+              <Wordmark/>
             </Link>
             <button type="button" ref={closeNavButton} className="tx-icon-button" aria-label="Cerrar menú" onClick={dismissNavigation}><Icon name="close" size={20}/></button>
           </div>

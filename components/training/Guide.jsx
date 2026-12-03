@@ -3,8 +3,8 @@
 import Link from "next/link";
 import {useEffect,useId,useMemo,useRef,useState} from "react";
 import {Icon,Intro,Modal,txHref} from "./ui";
-import {progressRequest} from "./course-progress";
 import {useGuideProgress} from "./use-guide-progress";
+import {clearGuideContent} from "./guide-content-cache.mjs";
 import {indexGuide,searchGuide} from "./guide-search.mjs";
 import "./guide.css";
 
@@ -195,9 +195,10 @@ function Reader({entry,entries,marks,plate,suffix}) {
   </>;
 }
 
-export function Guide({user,route}) {
-  const marks=useGuideProgress(user.id);
-  const [content,setContent]=useState(null),[error,setError]=useState(""),[revision,setRevision]=useState(0);
+export function Guide({user,route,guide,onSessionExpired}) {
+  const {id:accountId,role}=user;
+  const content=guide;
+  const marks=useGuideProgress(accountId,role,guide?.progress,guide?.progressError);
   const [query,setQuery]=useState(""),[savedOnly,setSavedOnly]=useState(false);
   const isIndex=route.length===1;
   useEffect(()=>{
@@ -215,17 +216,15 @@ export function Guide({user,route}) {
     setQuery(limited);setSavedOnly(only);
     window.history.replaceState(null,"",txHref("guia")+filterSuffix(limited,only));
   }
+  const accessDenied=[401,403].includes(marks.errorStatus)?marks.errorStatus:null;
   useEffect(()=>{
-    const request=new AbortController();
-    setError("");
-    progressRequest(txHref("guia/contenido"),{signal:request.signal}).then(result=>{
-      if (result.accountId!==user.id || !Array.isArray(result.chapters) || !result.chapters.length) throw Error("No se pudo abrir la guía de esta cuenta.");
-      if (!request.signal.aborted) setContent(result);
-    }).catch(problem=>{if(!request.signal.aborted) setError(problem.message || "No se pudo cargar la guía.");});
-    return ()=>request.abort();
-  },[user.id,revision]);
+    if (!accessDenied) return;
+    clearGuideContent();
+    if (accessDenied===401) onSessionExpired();
+  },[accessDenied,onSessionExpired]);
   const entries=useMemo(()=>indexGuide(content?.chapters || []),[content]);
-  if(error) return <div className="tq-guide gd-empty" role="alert"><p>{error}</p><button className="tx-button light gd-button" type="button" onClick={()=>setRevision(n=>n+1)}>Reintentar</button></div>;
+  if(accessDenied) return <div className="tq-guide gd-empty" role="alert"><p>{marks.error}</p>
+    {accessDenied===403 && <button className="tx-button light gd-button" type="button" onClick={()=>window.location.reload()}>Volver a abrir la guía</button>}</div>;
   if(!entries.length) return <p className="tx-loading" role="status">Abriendo la Guía Te Quiero…</p>;
   const entry=entries.find(item=>item.chapter.id===route[1] && (route.length===2 || item.id===route[2]));
   return <div className="tq-guide">{isIndex?<GuideIndex chapters={content.chapters} plates={content.plates} {...{entries,marks,query,savedOnly}}

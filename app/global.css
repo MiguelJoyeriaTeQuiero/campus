@@ -1,1 +1,6 @@
 *{box-sizing:border-box}html{min-width:280px;-webkit-text-size-adjust:100%}body{margin:0;color:#183e4d;background:#f8f7f4;font:400 14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}:root{--serif:'Zodiak',Georgia,serif;--sans:'Poppins','Segoe UI',sans-serif;--navy:#00557F;--blue:#0099F2;--gold:#C8A164;--sand:#E8E3DF}input,button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:wait}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #008bce;outline-offset:3px}img{max-width:100%}
+.tq-wordmark { display: block; flex: none; width: 158px; height: auto; color: #000; }
+.g-inverse .tq-wordmark,
+html[data-tq-mode="dark"] :is(.tx-brand,.g-brand) .tq-wordmark { color: white; }
+@media (max-width: 760px) { .tq-wordmark { width: 135px; height: 26px; } }
+@media (max-width: 350px) { .tq-wordmark { width: 115px; height: 22px; } }

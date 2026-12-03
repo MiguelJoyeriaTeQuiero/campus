@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Wordmark } from '../Wordmark';
 
 const paths = {
   arrow: 'M4 12h15m-6-6 6 6-6 6', back: 'M20 12H5m6-6-6 6 6 6',
@@ -108,7 +109,7 @@ export function recoverSeat(sessionId, accountId) {
 
 export function Header({ children, home='/directo', onHome, inverse=false, campus=false }){
   return <header className={'g-header'+(inverse?' g-inverse':'')}><div className="g-header-in">
-    <Link href={home} onClick={onHome?e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onHome();}:undefined} className="g-brand" aria-label="TQ en directo, inicio"><img src={inverse?'/marca/logo-blanco.svg':'/marca/logo.svg'} width="170" height="33" alt="Te Quiero"/></Link>
+    <Link href={home} onClick={onHome?e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();onHome();}:undefined} className="g-brand" aria-label="TQ en directo, inicio"><Wordmark/></Link>
     <span className="g-wordmark">En directo</span>
     <div className="g-head-right">{children}{campus&&<Link href="/campus" className="g-text-link"><Icon name="back" size={16}/> Campus</Link>}</div>
   </div></header>;

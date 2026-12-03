@@ -31,7 +31,7 @@ function suggestedAction({activity,unfinished,progress,data,featured,path,starte
     label:"Ver mi convocatoria",route:"convocatorias/"+encodeURIComponent(featured.id)};
   if (path && path.completed<path.total) return {context:"Mi itinerario",title:path.title,
     detail:path.completed+" de "+path.total+" cursos acreditados",label:"Continuar mi camino",route:"camino"};
-  if (!activity.error && !progress.error && !data.enrollments.length && !path) return week;
+  if (!activity.error && !progress.error && !data.enrollmentCount && !path) return week;
   return {title:"Elige qué practicar hoy",detail:"Vive un turno de otro puesto y descubre cómo resolverías tres decisiones de su día a día.",label:"Probar otro puesto",route:"turno"};
 }
 
@@ -41,13 +41,13 @@ export function StudentHero({activity,unfinished,progress,data,featured,path,sta
   const photo=action.photo || (action.kind==="ensayo"?"/fotos/mesa-taller.webp":"/fotos/taller-joyero.webp");
   return <header className="student-action-hero" data-cover={preferences.cover}>
     <div className="student-action-copy">
-      <p className="student-action-greeting">Hola, {name}{(data.prototypeDemo || data.me?.prototypeLearner) && " · Datos del prototipo"}</p>
+      <p className="student-action-greeting">Hola, {name}{(data.prototypeDemo || data.prototypeLearner) && " · Datos del prototipo"}</p>
       {action.context && <span className="student-action-context">{action.context}</span>}
       <h1>{action.title}</h1>
       {action.detail && <p className="student-action-detail">{action.detail}</p>}
       {action.route && <Link className="tx-button" href={txHref(action.route)}>{action.label} <Icon name="arrow" size={17}/></Link>}
       {(activity.error || progress.error) && <div className="student-activity-notice" role="status">No se pudo recuperar toda tu actividad.
-        <button type="button" className="tx-link" onClick={()=>{if(activity.error) activity.retry(); if(progress.error) progress.retry();}}>Reintentar</button></div>}
+        <button type="button" className="tx-link" onClick={activity.retry}>Reintentar</button></div>}
       {children}
     </div>
     <div className="student-action-photo" aria-hidden="true" style={image.backgroundImage?image:{backgroundImage:'url("'+photo+'")'}}/>

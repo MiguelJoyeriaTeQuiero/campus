@@ -1,5 +1,7 @@
 'use strict';
 
+const {actorRpc}=require('./helpers/actor-rpc.cjs');
+
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
@@ -15,6 +17,7 @@ async function fixture(t) {
   const sections=new Map(),key=row=>JSON.stringify([row.kind,row.parent,row.id]);
   const db=createStore(async(name,params)=>{
     const saved=sections.get(params.p_section);
+    if (name==='tq_actor') return actorRpc(sections,params);
     if(name==='tq_read')return saved?structuredClone(saved):null;
     assert.equal(name,'tq_commit');
     if((saved?.revision || 0)!==params.p_revision)return false;

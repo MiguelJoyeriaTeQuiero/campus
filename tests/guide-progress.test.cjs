@@ -1,11 +1,14 @@
 'use strict';
 
+const {actorRpc}=require('./helpers/actor-rpc.cjs');
+
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createStore}=require('../server/supabase-store.cjs');
 const {handleAuth}=require('../server/auth.cjs');
 const {guideProgressRequest}=require('../server/guide-progress-request.cjs');
 const {guidePlateRequest}=require('../server/guide-plate-request.cjs');
+const {guideSessionRequest}=require('../server/guide-content-request.cjs');
 const {plates}=require('../server/guide-plates.cjs');
 
 async function fixture(t) {
@@ -20,8 +23,11 @@ async function fixture(t) {
   process.env.TQ_DEMO_DATA='prototipo';
   delete process.env.VERCEL;
   const sections=new Map(),key=row=>JSON.stringify([row.kind,row.parent,row.id]);
+  const reads=[];
   const db=createStore(async(name,params)=>{
+    reads.push([name,params.p_section]);
     const saved=sections.get(params.p_section);
+    if (name==='tq_actor') return actorRpc(sections,params);
     if (name==='tq_read') return structuredClone(saved || null);
     assert.equal(name,'tq_commit');
     if ((saved?.revision || 0)!==params.p_revision) return false;
@@ -50,8 +56,45 @@ async function fixture(t) {
     return {status:reply.status,headers:reply.headers,...await reply.json()};
   }
   const plate=(profile,id)=>guidePlateRequest(request(profile,'/campus/guia/laminas/'+encodeURIComponent(id)),id,db);
-  return {call,plate,db};
+  async function visit(profile,headers={}) {
+    const req=request(profile,'/campus/guia/sesion');
+    for (const [k,v] of Object.entries(headers)) req.headers.set(k,v);
+    const reply=await guideSessionRequest(req,db);
+    return {status:reply.status,body:await reply.json(),headers:reply.headers};
+  }
+  return {call,plate,visit,db,reads};
 }
+
+test('el arranque autentica una sola vez y omite el catálogo exclusivamente para su cuenta, rol y versión',async t=>{
+  const {visit,call,db,reads}=await fixture(t);
+  assert.equal((await visit(null)).status,401);
+  reads.length=0;
+  const first=await visit('celia');
+  assert.equal(first.status,200);
+  assert.equal(first.headers.get('Cache-Control'),'private, no-store');
+  assert.equal(first.body.user.id,'celia');
+  assert.equal(first.body.catalog.chapters.length,13);
+  assert.deepEqual(reads.map(([fn])=>fn),['tq_actor','tq_read']);
+  assert.equal(reads[1][1],'guide-progress:celia');
+  await call('celia',{id:'primer-dia',field:'read',value:true,revision:0});
+  const client={'x-tq-guide-account':'celia','x-tq-guide-role':'employee','x-tq-guide-version':first.body.version};
+  const next=await visit('celia',client);
+  assert.equal(next.body.catalog,undefined);
+  assert.deepEqual(next.body.progress.read,['primer-dia']);
+  for (const [who,headers] of [['marta',client],['admin',client],['celia',{...client,'x-tq-guide-version':'anterior'}],
+    ['celia',{...client,'x-tq-guide-role':'admin'}],['celia',{}]]) {
+    const result=await visit(who,headers);
+    assert.equal(result.body.user.id,who);
+    assert.equal(result.body.progress.accountId,who);
+    assert.equal(result.body.catalog.chapters.length,13);
+    if (who!=='celia') assert.deepEqual(result.body.progress.read,[]);
+  }
+  await db.update('training',{},state=>{state.people.find(person=>person.id==='celia').active=false;});
+  const denied=await visit('celia',client);
+  assert.equal(denied.status,401);
+  assert.equal(denied.body.catalog,undefined);
+  assert.equal(denied.body.progress,undefined);
+});
 
 test('el alumno y Personas conservan sus propias marcas y la API valida la cuenta en cada cambio',async t=>{
   const {call,db}=await fixture(t);

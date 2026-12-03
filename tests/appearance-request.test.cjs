@@ -1,5 +1,7 @@
 'use strict';
 
+const {actorRpc}=require('./helpers/actor-rpc.cjs');
+
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createStore} = require('../server/supabase-store.cjs');
@@ -17,6 +19,7 @@ async function setup() {
   const sections=new Map(), calls=[], key=row=>JSON.stringify([row.kind,row.id,row.parent]);
   const store=createStore(async(name,params)=>{
     const saved=sections.get(params.p_section);
+    if (name==='tq_actor') return actorRpc(sections,params);
     if (name==='tq_read') {
       const state=structuredClone(saved ?? null);
       if (state && params.p_room!==null) state.rows=state.rows.filter(row=>row.kind==='header' || row.parent===params.p_room);
@@ -141,4 +144,41 @@ test('el juego lee solo las preferencias visuales y las recargas con portada con
   assert.ok(sections.get(section).rows.some(row=>row.kind==='appearanceCover'));
   await store.update('training',null,state=>{state.people.find(p=>p.id==='celia').active=false;});
   assert.equal((await call(celia,undefined,origin,'?display=1')).status,401);
+});
+
+test('la cabecera y el inicio consultan solo los datos de apariencia que muestran',async()=>{
+  const {call,login,celia,marta,calls,store}=await setup();
+  const section='student-appearance:celia', defaults=defaultPreferences();
+  const read=(view,known='')=>call(celia,undefined,origin,'?view='+view+known);
+  for (const view of ['home','header']) {
+    calls.length=0;
+    assert.equal((await read(view)).status,200);
+    assert.deepEqual(calls.map(c=>c.section),[section]);
+  }
+  const editor=await call(celia), shortcut={type:'procedure',id:editor.procedures[0].id};
+  const prefs={...defaults,shortcuts:[shortcut],featuredBadges:['Ojo de joyera'],favoriteBadge:'Ojo de joyera',cover:'custom'};
+  assert.equal((await call(celia,{accountId:'celia',expectedVersion:0,preferences:prefs,customCover:cover})).status,200);
+  calls.length=0;
+  const header=await read('header');
+  assert.equal(header.preferences.favoriteBadge,prefs.favoriteBadge);
+  assert.ok(!Object.hasOwn(header,'customCover') && !Object.hasOwn(header,'procedures'));
+  assert.deepEqual(calls.map(c=>c.section),[section,'training']);
+  assert.deepEqual(calls[0].kinds,['header']);
+  const home=await read('home');
+  assert.deepEqual(home.preferences,prefs);
+  assert.deepEqual(home.procedures,[editor.procedures[0]]);
+  assert.equal(home.customCover,cover);
+  calls.length=0;
+  assert.ok(!Object.hasOwn(await read('home','&knownCover=1'),'customCover'));
+  assert.deepEqual(calls.filter(c=>c.section===section).map(c=>c.kinds),[['header']]);
+  await store.update('training',null,state=>{state.people.find(p=>p.id==='celia').career.awards=[];});
+  await store.update('counter-procedures',null,state=>{state.procedures.find(p=>p.id===shortcut.id).status='archived';});
+  assert.equal((await read('header')).preferences.favoriteBadge,null);
+  const retired=await read('home');
+  assert.deepEqual(retired.preferences.featuredBadges,[]);
+  assert.deepEqual(retired.preferences.shortcuts,[]);
+  assert.deepEqual((await call(marta,undefined,origin,'?view=home')).preferences,defaults);
+  assert.equal((await call(await login('admin'),undefined,origin,'?view=header')).status,403);
+  await store.update('training',null,state=>{state.people.find(p=>p.id==='celia').active=false;});
+  assert.equal((await read('home')).status,401);
 });

@@ -215,63 +215,130 @@ function actorPerson(state, actor) {
 function isValidCredit(row, day) {
   return row.accredited && (!row.expiresOn || row.expiresOn >= day);
 }
-function snapshot(state, actor) {
+function trainingScope(state, actor) {
   const admin = actor.role === 'admin';
   const me = admin ? null : actorPerson(state,actor);
-  const enrollments = state.enrollments.filter(x => admin || x.personId === me.id);
+  if (admin) return {admin,me,enrollments:state.enrollments,pathways:state.pathways};
+  const enrollments = state.enrollments.filter(x => x.personId === me.id);
+  const pathways = state.pathways.filter(p =>
+    (!p.position || [p.position, ...(p.positionAliases || [])].some(position => normalized(position) === normalized(me.position))) &&
+    (!p.level || normalized(p.level) === normalized(me.level))
+  );
+  const myCourses = new Set(enrollments.map(x=>x.courseId));
+  const pathwayCourses = new Set(pathways.flatMap(p=>p.courseIds));
+  const plan=state.careerPlan;
+  const job=plan?.jobs.find(j=>j.id===me.jobId);
+  const requiredCodes = new Set([...(plan?.common || []),...(job?.blocks.flatMap(b=>b.requirements) || [])].map(r=>r.code));
+  return {admin,me,enrollments,pathways,myCourses,pathwayCourses,requiredCodes};
+}
+
+function courseList(courses,scope) {
+  const visible = scope.admin ? courses : courses.filter(c => c.active || scope.myCourses.has(c.id) || scope.pathwayCourses.has(c.id) || scope.requiredCodes.has(c.code));
+  return visible.map(c=>{
+    const course={...c,hasPractice:hasPractice(c)};
+    if (scope.admin) return course;
+    if (c.materials) course.materials=c.materials.filter(item=>!item.hidden);
+    if (c.lessonGroups || c.materialOrder) {
+      const available=new Set((course.materials || []).map(item=>item.id));
+      if (c.contentUrl) available.add('@principal');
+      if (course.hasPractice && scope.myCourses.has(c.id)) available.add('@practica');
+      if (c.materialOrder) course.materialOrder=c.materialOrder.filter(id=>available.has(id));
+      if (c.lessonGroups) course.lessonGroups=c.lessonGroups.map(g=>({...g,ids:g.ids.filter(id=>available.has(id))})).filter(g=>g.ids.length);
+    }
+    return course;
+  });
+}
+
+function prototypeDemo(state) {
+  return state.prototypeSample === 1 || (process.env.TQ_DEMO === '1' && process.env.TQ_DEMO_DATA === 'prototipo');
+}
+function personWithPosition(person,plan,day) {
+  const job=person.jobId && plan?.jobs.find(j=>j.id===person.jobId);
+  return job ? {...person,position:jobName(job,effectiveStage(person,day))} : person;
+}
+function pathwayProgress(pathways,enrollments,day) {
+  const completed=new Set(enrollments.filter(e=>isValidCredit(e,day)).map(e=>e.courseId));
+  return pathways.map(path=>({...path,completed:path.courseIds.filter(id=>completed.has(id)).length,total:path.courseIds.length}));
+}
+
+function homeEdition({id,title,status,startDate,endDate,startPrecision,endPrecision,center,trainer}) {
+  return {id,title,status,startDate,endDate,startPrecision,endPrecision,center,trainer};
+}
+
+function homeSnapshot(state,actor) {
+  const day=today();
+  const {admin,me,enrollments,pathways}=trainingScope(state,actor);
+  const selectedIds=admin ? null : new Set(enrollments.map(row=>row.editionId));
+  const editions=admin ? state.editions : state.editions.filter(e=>selectedIds.has(e.id));
+  const open=editions.filter(e=>e.status!=='closed').sort((a,b)=>a.startDate.localeCompare(b.startDate));
+  const agenda=open.filter(e=>e.endDate>=day);
+  const featured=agenda.find(e=>e.status==='active') || agenda[0];
+  const result={
+    prototypeDemo:prototypeDemo(state),agenda:agenda.slice(0,4).map(homeEdition),featured:featured ? homeEdition(featured) : null,
+    pendingCount:state.requests.filter(r=>r.status==='pending' && (admin || r.personId===me.id)).length
+  };
+  if (admin) {
+    const overdue=open.filter(e=>e.endDate<=day);
+    return {...result,peopleCount:state.people.filter(p=>p.active!==false).length,openCount:open.length,
+      plannedCost:editions.reduce((sum,e)=>sum+e.cost,0),overdueCount:overdue.length,firstOverdueId:overdue[0]?.id ?? null,
+      hasActiveCourse:state.courses.some(c=>c.active!==false),hasAnyCourse:state.courses.length>0};
+  }
+  const byId=new Map(state.courses.map(c=>[c.id,c]));
+  const byEdition=new Map(editions.map(e=>[e.id,e]));
+  const achieved=enrollments.filter(row=>row.accredited);
+  const plan=state.careerPlan;
+  const required=plan ? assignments(plan,me,new Map(state.courses.map(c=>[c.code,c])),enrollments,byEdition,day) : [];
+  let path;
+  if (required.length) {
+    path={title:personWithPosition(me,plan,day).position || 'Formación obligatoria',total:required.length,completed:required.filter(r=>r.status==='credited').length};
+  } else {
+    const options=pathwayProgress(pathways,enrollments,day);
+    const selected=options.find(p=>p.completed<p.total) || options[0];
+    if (selected) path={title:selected.title,total:selected.total,completed:selected.completed};
+  }
+  const recommended=[];
+  for (const [id,source] of me.career?.recommendations || []) {
+    const course=byId.get(id);
+    if (course?.active) recommended.push({source,course:{id,title:course.title,hours:course.hours,modality:course.modality}});
+  }
+  return {...result,prototypeLearner:Boolean(me.prototypeLearner),
+    starter:me.careerLevel==='adaptation' || /^(n0\b|adaptación\b|etapa de entrada\b)/i.test(me.level || ''),
+    enrollmentCount:enrollments.length,accreditedCount:achieved.length,
+    accreditedHours:achieved.reduce((sum,row)=>sum+Number(byEdition.get(row.editionId)?.hours ?? byId.get(row.courseId)?.hours ?? 0),0),
+    path:path ?? null,recommended};
+}
+
+function snapshot(state, actor) {
+  const scope=trainingScope(state,actor);
+  const {admin,me,enrollments,pathways}=scope;
   const myEditions = new Set(enrollments.map(x => x.editionId));
-  const myCourses = new Set(enrollments.map(x => x.courseId));
   const day = today();
   const participantCounts = new Map();
-  for (const row of state.enrollments) participantCounts.set(row.editionId,(participantCounts.get(row.editionId) || 0)+1);
+  if (admin) for (const row of enrollments) participantCounts.set(row.editionId,(participantCounts.get(row.editionId) || 0)+1);
   const editions = state.editions.filter(x => admin || myEditions.has(x.id)).map(x => {
     if (admin) return {...x, participantCount:participantCounts.get(x.id) || 0};
     const {cost,actualCost, ...visible} = x;
     return visible;
   });
-  const relevant = state.pathways.filter(p => admin || (
-    (!p.position || [p.position, ...(p.positionAliases || [])].some(position => normalized(position) === normalized(me.position))) &&
-    (!p.level || normalized(p.level) === normalized(me.level))
-  ));
-  const visiblePeople = (admin ? state.people : [me]).map(p=>{
-    if (!p.jobId || !state.careerPlan) return p;
-    const job=state.careerPlan.jobs.find(j=>j.id===p.jobId);
-    return job ? {...p,position:jobName(job,effectiveStage(p,day))} : p;
-  });
-  const relevantCourses = new Set(relevant.flatMap(p=>p.courseIds));
-  if (me && state.careerPlan) {
-    const role=state.careerPlan.jobs.find(j=>j.id===me.jobId);
-    const codes=new Set([...state.careerPlan.common,...(role?.blocks.flatMap(b=>b.requirements) || [])].map(r=>r.code));
-    state.courses.filter(c=>codes.has(c.code)).forEach(c=>relevantCourses.add(c.id));
-  }
-  const completed = new Set(enrollments.filter(e => isValidCredit(e,day)).map(e => e.courseId));
+  const visiblePeople = (admin ? state.people : [me]).map(p=>personWithPosition(p,state.careerPlan,day));
   const result = {
-    prototypeDemo: state.prototypeSample === 1 || (process.env.TQ_DEMO === '1' && process.env.TQ_DEMO_DATA === 'prototipo'),
+    prototypeDemo:prototypeDemo(state),
     me:admin ? null : visiblePeople[0],
     people:visiblePeople,
-    courses:state.courses.filter(c => admin || c.active || myCourses.has(c.id) || relevantCourses.has(c.id)).map(c=>{
-      const course={...c,hasPractice:hasPractice(c)};
-      if (admin) return course;
-      if (c.materials) course.materials=c.materials.filter(item=>!item.hidden);
-      if (c.lessonGroups || c.materialOrder) {
-        const available=new Set((course.materials || []).map(item=>item.id));
-        if (c.contentUrl) available.add('@principal');
-        if (course.hasPractice && myCourses.has(c.id)) available.add('@practica');
-        if (c.materialOrder) course.materialOrder=c.materialOrder.filter(id=>available.has(id));
-        if (c.lessonGroups) course.lessonGroups=c.lessonGroups.map(g=>({...g,ids:g.ids.filter(id=>available.has(id))})).filter(g=>g.ids.length);
-      }
-      return course;
-    }),
+    courses:courseList(state.courses,scope),
     editions, enrollments,
     requests:state.requests.filter(x => admin || x.personId === me.id),
-    pathways:relevant.map(p=>admin?p:{...p,completed:p.courseIds.filter(id=>completed.has(id)).length,total:p.courseIds.length})
+    pathways:admin ? pathways : pathwayProgress(pathways,enrollments,day)
   };
   if (state.careerPlan) {
     const plan=state.careerPlan;
     result.careerPlan={version:plan.version,common:plan.common,jobs:admin ? plan.jobs : plan.jobs.filter(j=>j.id===me.jobId)};
     const byCode=new Map(state.courses.map(c=>[c.code,c]));
     const byEdition=new Map(editions.map(e=>[e.id,e]));
-    result.assignments=Object.fromEntries(visiblePeople.map(p=>[p.id,assignments(plan,p,byCode,enrollments,byEdition,day)]));
+    const enrollmentsByPerson=Map.groupBy(enrollments,row=>row.personId);
+    result.assignments=Object.fromEntries(visiblePeople.map(p=>[
+      p.id,assignments(plan,p,byCode,enrollmentsByPerson.get(p.id) || [],byEdition,day)
+    ]));
   }
   if (admin) {
     const hours = new Map(state.editions.map(x=>[x.id,x.hours]));
@@ -523,12 +590,19 @@ function updateTraining(store,change) {
     return change(state);
   });
 }
+function coursesForActor(state,actor) {
+  return courseList(state.courses,trainingScope(state,actor));
+}
 async function visibleCourses(store,actor) {
-  const state = await readTraining(store);
-  return snapshot(state,actor).courses;
+  return coursesForActor(await readTraining(store),actor);
 }
 async function visibleCourse(store,actor,courseId) {
-  return record(await visibleCourses(store,actor),courseId,'Curso');
+  const state = await readTraining(store);
+  const scope = trainingScope(state,actor);
+  const candidate=state.courses.find(c=>c.id===courseId);
+  const [course]=candidate ? courseList([candidate],scope) : [];
+  if (!course) fail(404,'Curso no disponible.');
+  return course;
 }
 async function moveCourseLesson(store,courseId,materialId,direction,expectedOrder) {
   const {courseLessonOrder,moveLesson}=require('./course-lessons.cjs');
@@ -594,6 +668,11 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   if (!actor) fail(401,'Inicia sesión para acceder a formación.');
   if (!['admin','employee'].includes(actor.role)) fail(403,'Tu cuenta no tiene acceso a formación.');
   const [collection,id,action] = parts;
+  if (method==='GET' && (collection==='bootstrap' || collection==='home') && parts.length===1) {
+    const {id:userId,name,email,role}=actor;
+    const state=await readTraining(store);
+    return {user:{id:userId,name,email,role},snapshot:collection==='home' ? homeSnapshot(state,actor) : snapshot(state,actor)};
+  }
   if (collection==='profile' && parts.length===1) return require('./profile-image.cjs').handleProfile(method,body,actor,store);
   if (collection==='courses' && action==='materials') return handleMaterials({method,parts,body,actor,store,files});
   if (method==='GET' && (!parts.length || (parts.length===1 && collection==='snapshot'))) return snapshot(await readTraining(store),actor);
@@ -625,6 +704,6 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   });
 }
 
-module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse, visibleCourses, moveCourseLesson, readTraining, updateTraining, actorPerson, hasPractice, unfinishedWorkbook };
+module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse, visibleCourses, coursesForActor, moveCourseLesson, readTraining, updateTraining, actorPerson, hasPractice, unfinishedWorkbook };
 
 

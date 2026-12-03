@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "TQ_LOCAL_PRODUCTION=1"
 cd /d "%~dp0"
 title Te Quiero - Campus de formacion
 where node.exe >nul 2>nul
@@ -30,7 +31,7 @@ goto launch
 set "TQ_DEMO=0"
 node scripts\configurar-acceso-empresa.cjs
 if errorlevel 1 goto failed
-set "launch_mode=dev"
+set "launch_mode=start"
 :launch
 set "TQ_OPEN_BROWSER=1"
 if not defined PORT for /f %%P in ('node scripts\available-port.cjs') do set "PORT=%%P"

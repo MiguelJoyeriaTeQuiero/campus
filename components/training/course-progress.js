@@ -2,9 +2,9 @@
 
 import {useEffect,useState} from "react";
 import {newRequestId} from "../request-id";
+import {trackPlaybackWrite,waitForPlaybackWrites} from "./home-read.mjs";
 
 const endpoint="/campus/aprendizaje/progreso";
-const pendingWrites=new Set();
 
 export function videoTime(value) {
   const seconds=Math.floor(value);
@@ -31,8 +31,7 @@ export function savePlayback(body) {
     if (!data.item) throw Error("El campus no ha confirmado el punto de reproducción.");
     return data.item;
   });
-  pendingWrites.add(write);
-  write.then(()=>pendingWrites.delete(write),()=>pendingWrites.delete(write));
+  trackPlaybackWrite(write);
   return write;
 }
 
@@ -48,7 +47,7 @@ export function useCourseProgress(enabled) {
       setError("");
       try {
         // A course may have saved on unmount immediately before opening Inicio.
-        await Promise.allSettled([...pendingWrites]);
+        await waitForPlaybackWrites();
         if (!active || request.signal.aborted) return;
         const data=await progressRequest(endpoint,{signal:request.signal});
         if (!Array.isArray(data.items)) throw Error("No se pudo recuperar el progreso.");

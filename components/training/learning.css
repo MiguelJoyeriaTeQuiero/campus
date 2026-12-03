@@ -54,10 +54,6 @@
 .learn-session > span:nth-child(2), .learn-action > span:nth-child(2), .learn-result > div, .learn-request > span:first-child { flex: 1; min-width: 0; }
 .learn-list b, .learn-action b, .learn-live b { display: block; color: #1b3849; font-size: 14px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .learn-list small:not(.tx-date small), .learn-action small, .learn-live small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; line-height: 1.5; overflow-wrap: anywhere; }
-.learn-icon {
-  display: grid; flex: 0 0 38px; place-items: center; height: 38px; width: 38px;
-  background: #edf5fa; border-radius: 12px; color: #00557f;
-}
 .learn-action > svg, .learn-live > svg { margin-left: auto; color: #3c687c; }
 .tx a.learn-live { display: flex; align-items: center; gap: 14px; padding: 18px clamp(18px, 2vw, 30px); border: 1px solid #cddfeb; border-radius: 18px; background: linear-gradient(102deg, #f5fafc, #e8f3f9); }
 .learn-game-mark { flex: 0 0 44px; height: 44px; display: grid; grid-template-columns: repeat(2, 8px); grid-template-rows: repeat(2, 8px); place-content: center; place-items: center; gap: 3px; background: #103f55; border-radius: 13px; }

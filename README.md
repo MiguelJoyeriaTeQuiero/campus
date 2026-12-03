@@ -28,6 +28,8 @@ Instala Node.js 22.13 o posterior (se ha probado con Node 24). Descomprime el pr
 
 Pulsa **Entrar al campus** y elige **Personas**, **Celia** o **Marta**. En una demostración nueva, el inicio de Personas muestra 6 personas activas, 13 convocatorias abiertas y 4 solicitudes pendientes. El catálogo contiene 72 formaciones. El lanzador abre la dirección correspondiente al puerto disponible en tu PC.
 
+El lanzador prepara las pantallas antes de abrir el navegador y reutiliza esa compilación al volver a abrir el campus en la misma dirección y puerto. Si cambian el código o la configuración, vuelve a prepararlas automáticamente. Para trabajar con recarga en directo, utiliza `npm run dev` o `npm run demo`.
+
 ## Qué probar con cada perfil
 
 - **Personas**. Busca *Gestión de equipos* en el catálogo y abre su convocatoria. Verás los tres módulos de 10 horas y la asistencia de Sara, Hugo y Celia. En Solicitudes puedes revisar la petición de Daniel Ruiz sobre Excel/Sheets.

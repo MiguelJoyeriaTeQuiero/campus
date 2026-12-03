@@ -1,4 +1,6 @@
 'use strict';
+
+const {actorRpc}=require('./helpers/actor-rpc.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
@@ -19,6 +21,7 @@ async function setup() {
   const key=r=>JSON.stringify([r.kind,r.parent,r.id]);
   const store=createStore(async(name,p)=>{
     const saved=sections.get(p.p_section);
+    if (name==='tq_actor') return actorRpc(sections,p);
     if (name==='tq_read') {
       const state=structuredClone(saved || null);
       if (state && p.p_room!==null) state.rows=state.rows.filter(r=>r.kind==='header' || r.parent===p.p_room);

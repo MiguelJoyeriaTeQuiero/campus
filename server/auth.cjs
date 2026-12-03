@@ -30,8 +30,7 @@ async function matches(password, stored) {
   const attempt = await derive(password, salt, 64);
   return timingSafeEqual(attempt, Buffer.from(hex,'hex')) && Boolean(stored);
 }
-async function ensureReady(store) {
-  if ((await store.read(namespace(), empty)).ready) return;
+async function initialAccounts() {
   let accounts = profiles;
   if (!demo()) {
     const email = normalize(process.env.TQ_ADMIN_EMAIL);
@@ -39,10 +38,43 @@ async function ensureReady(store) {
       throw error(503, 'Falta configurar el acceso inicial de Personas en el servidor.');
     accounts = [{id:'admin',name:'Personas y Cultura',email,role:'admin',hash:await hashPassword(process.env.TQ_ADMIN_PASSWORD)}];
   }
-  await store.update(namespace(), empty, state => {
-    if (state.ready) return;
-    for (const account of accounts) state.accounts[account.email] = {...account};
-    state.ready = true;
+  return accounts;
+}
+
+async function loginAccount(store,email,stamp,keys,passwordLogin) {
+  function select(state) {
+    if (passwordLogin) {
+      for (const [k,v] of Object.entries(state.attempts)) if (v.end<=stamp) delete state.attempts[k];
+      if (keys.some((k,i)=>(state.attempts[k]?.count || 0)>=(i===0?12:120))) throw error(429,'Demasiados intentos. Vuelve a probar en unos minutos.');
+      for (const k of keys) {
+        state.attempts[k] ||= {count:0,end:stamp+600000};
+        state.attempts[k].count++;
+      }
+    }
+    return state.accounts[email];
+  }
+  if (passwordLogin) {
+    // The attempt and the credentials being checked come from the same committed revision.
+    const needsSetup = new Error('El campus aún no ha inicializado el acceso.');
+    try {
+      return await store.update(namespace(),empty,state=>{
+        if (!state.ready) throw needsSetup;
+        return select(state);
+      });
+    } catch (problem) {
+      if (problem!==needsSetup) throw problem;
+    }
+  } else {
+    const state=await store.read(namespace(),empty);
+    if (state.ready) return select(state);
+  }
+  const accounts=await initialAccounts();
+  return store.update(namespace(),empty,state=>{
+    if (!state.ready) {
+      for (const account of accounts) state.accounts[account.email]={...account};
+      state.ready=true;
+    }
+    return select(state);
   });
 }
 function sessionKey(request) {
@@ -55,22 +87,34 @@ function cookie(token, expired=false) {
   const secure = process.env.TQ_COOKIE_SECURE === '1' || (process.env.NODE_ENV === 'production' && !demo() && process.env.TQ_COOKIE_SECURE !== '0');
   return cookieName()+'='+token+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(expired?0:life/1000)+(secure?'; Secure':'');
 }
-async function employeeProfile(account, store) {
-  if (!account || account.role !== 'employee') return account || null;
-  const person = await require('./training.cjs').findTrainingPerson(store, account.email);
-  if (!person || person.active === false || person.id !== account.id || normalize(person.email)!==account.email) return null;
+function currentProfile(account, person) {
+  if (account?.role==='admin') return account;
+  if (account?.role!=='employee' || !person?.active || person.id!==account.id ||
+      person.email!==account.email || normalize(person.email)!==account.email) return null;
   return {...account,name:person.name,department:person.department};
+}
+function findEmployee(account, store) {
+  return account?.role==='employee' ? require('./training.cjs').findTrainingPerson(store,account.email) : null;
+}
+async function lookupSession(store,key) {
+  if (typeof store.readActor==='function') return store.readActor(namespace(),key);
+  const state = await store.read(namespace(), empty);
+  const session=state.sessions[key];
+  if (!session || session.until<=Date.now()) return null;
+  const account=state.accounts[session.email];
+  return {session,account,person:await findEmployee(account,store)};
 }
 async function getActor(request, store) {
   const key = sessionKey(request);
   if (!key) return null;
-  const state = await store.read(namespace(), empty);
-  const current = state.sessions[key];
-  if (!current || current.until <= Date.now()) return null;
-  const account = await employeeProfile(state.accounts[current.email],store);
+  const match=await lookupSession(store,key);
+  const current=match?.session;
+  if (!current || !(current.until>Date.now())) return null;
+  const account=currentProfile(match.account,match.person);
+  if (!account || current.email!==account.email || (current.accountId!=null && current.accountId!==account.id)) return null;
   // In demo mode one-click and older sessions are local to the presentation PC.
-  if (demo() && !local(request) && (process.env.TQ_LAN !== '1' || current.method !== 'password' || account?.role !== 'employee')) return null;
-  return account ? publicUser(account) : null;
+  if (demo() && !local(request) && (process.env.TQ_LAN !== '1' || current.method !== 'password' || account.role !== 'employee')) return null;
+  return publicUser(account);
 }
 function sourceIP(request) { return String(request.remoteAddress || '').replace(/^::ffff:/,''); }
 function local(request) { const ip=sourceIP(request); return ip==='::1'||/^127\.\d+\.\d+\.\d+$/.test(ip); }
@@ -116,25 +160,19 @@ async function handleAuth({method,parts,body={},store,request}) {
   const remoteDemo = demo() && !local(request);
   if(remoteDemo && (action==='demo' || process.env.TQ_LAN!=='1'))throw error(403,'Abre el campus con tu correo y contraseña desde la red habilitada por Personas.');
   if(action==='demo' && !demo())throw error(404,'Operación no disponible.');
-  await ensureReady(store);
   const email= action==='demo' ? profiles.find(p=>p.id===body.profile)?.email : normalize(body.email);
   if(!email || !validEmail(email))throw error(400,'Indica un perfil o correo válido.');
   if(action==='login' && (typeof body.password!=='string'||body.password.length>128))throw error(401,'Credenciales incorrectas.');
-  const stamp=Date.now(), windowMs=600000;
+  const stamp=Date.now();
   const keys=[digest('login:'+email),digest('ip:'+sourceIP(request))];
-  if(action==='login')await store.update(namespace(),empty,state=>{
-    for(const [k,v] of Object.entries(state.attempts))if(v.end<=stamp)delete state.attempts[k];
-    if(keys.some((k,i)=>(state.attempts[k]?.count||0)>=(i===0?12:120)))throw error(429,'Demasiados intentos. Vuelve a probar en unos minutos.');
-    for(const k of keys){state.attempts[k] ||= {count:0,end:stamp+windowMs};state.attempts[k].count++;}
-  });
-  const state=await store.read(namespace(),empty);
-  const account=state.accounts[email];
+  const account=await loginAccount(store,email,stamp,keys,action==='login');
   if(action==='login' && !await matches(body.password,account?.hash))throw error(401,'Credenciales incorrectas.');
   if(remoteDemo && account?.role!=='employee')throw error(401,'Credenciales incorrectas.');
-  if (!await employeeProfile(account,store))throw error(401,'El acceso está desactivado.');
+  if (!currentProfile(account,await findEmployee(account,store)))throw error(401,'El acceso está desactivado.');
   const token=randomBytes(32).toString('hex'), old=sessionKey(request);
   await store.update(namespace(),empty,current=>{
-    if(!current.accounts[email] || current.accounts[email].hash!==account.hash)throw error(401,'Vuelve a iniciar sesión.');
+    const latest=current.accounts[email];
+    if(!latest || latest.id!==account.id || latest.role!==account.role || latest.hash!==account.hash)throw error(401,'Vuelve a iniciar sesión.');
     if(old)delete current.sessions[old];
     for(const [key,s] of Object.entries(current.sessions))if(s.until<=stamp)delete current.sessions[key];
     current.sessions[digest(token)]={email,accountId:account.id,method:action==='login'?'password':'demo',until:stamp+life};

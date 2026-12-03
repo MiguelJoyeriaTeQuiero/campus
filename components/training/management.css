@@ -175,9 +175,6 @@
 .mg-occupancy progress::-moz-progress-bar { border-radius: 4px; background: #337fa3; }
 .mg-path .tx-list-row > i { display: grid; place-items: center; border-radius: 12px; width: 36px; height: 36px; background: #eaf3f9; color: var(--n); flex: none; }
 .mg-path .tx-list-row > i.complete { color: #246246; background: #e9f5ed; }
-.mg-path .tx-section-head { padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 0; }
-.mg-path .tx-section-head > div { min-width: 0; }
-.mg-path .tx-section-head h2 { overflow-wrap: anywhere; }
 
 @media (max-width: 850px) {
   .mg-month { grid-template-columns: 1fr; }

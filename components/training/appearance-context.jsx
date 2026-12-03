@@ -1,6 +1,7 @@
 "use client";
 
 import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from "react";
+import {usePathname} from "next/navigation";
 import {appearanceAttributes,defaultPreferences} from "./appearance-options";
 
 const endpoint="/campus/cuenta/apariencia/api";
@@ -8,6 +9,7 @@ const channelName="tq-campus-apariencia";
 const defaults=defaultPreferences();
 const Appearance=createContext({preferences:defaults,customCover:null,profileImage:null,procedures:[],loading:false});
 const query="(prefers-color-scheme: dark)";
+const detail={game:0,header:1,home:2,editor:3};
 
 function watchSystemTheme(notify) {
   const media=window.matchMedia(query);
@@ -34,22 +36,24 @@ async function requestAppearance(url,options={}) {
   return result;
 }
 
-function AppearanceSession({accountId,displayOnly,children}) {
+function AppearanceSession({accountId,view,children}) {
   const [model,setModel]=useState(null), [error,setError]=useState("");
   const [profileImage,setProfileImage]=useState(null);
   const [initialLook,setInitialLook]=useState(()=>lastLook?.accountId===accountId ? {...defaults,...lastLook.settings} : defaults);
   const current=useRef(null), reading=useRef(null), active=useRef(false), channel=useRef(null);
   const systemDark=useSystemDark();
   const preferences=model?.preferences ?? initialLook;
+  const requestedView=model && detail[model.view]>detail[view] ? model.view : view;
 
-  const accept=useCallback(result=>{
+  const accept=useCallback((result,loadedView)=>{
     if (result.accountId!==accountId) {
       throw Object.assign(Error("La cuenta ha cambiado. Vuelve a entrar en tu espacio."),{status:403,changedAccount:true});
     }
     if (!active.current) return result;
     const previous=current.current;
     if (previous && result.version<previous.version) return previous;
-    const next={...previous,...result,preferences:{...defaults,...result.preferences}};
+    if (previous?.version===result.version && detail[previous.view]>detail[loadedView]) return previous;
+    const next={...previous,...result,view:loadedView,preferences:{...defaults,...result.preferences}};
     current.current=next;
     lastLook={accountId,settings:visualSettings(next.preferences)};
     setModel(next);setError("");
@@ -76,24 +80,27 @@ function AppearanceSession({accountId,displayOnly,children}) {
     const controller=new AbortController();
     reading.current=controller;
     const known=current.current;
-    const suffix=displayOnly ? "?display=1" : known ? "?knownCover="+known.version : "";
+    const params=new URLSearchParams();
+    if (requestedView==="game") params.set("display","1");
+    else if (requestedView!=="editor") params.set("view",requestedView);
+    if (known?.view===requestedView && detail[requestedView]>=detail.home) params.set("knownCover",known.version);
     try {
-      const result=await requestAppearance(endpoint+suffix,{signal:controller.signal});
-      if (!controller.signal.aborted) return accept(result);
+      const result=await requestAppearance(endpoint+(params.size?"?"+params:""),{signal:controller.signal});
+      if (!controller.signal.aborted) return accept(result,requestedView);
     } catch (reason) {
       if (controller.signal.aborted || !active.current) return;
       checkSession(reason).catch(()=>{});
       setError(reason.message);
       throw reason;
     }
-  },[accountId,displayOnly,accept,checkSession]);
+  },[accountId,requestedView,accept,checkSession]);
 
   useEffect(()=>{
     active.current=true;
     if (!accountId) {lastLook=null;return ()=>{active.current=false;};}
     const refresh=()=>{reload().catch(()=>{});};
     const onVisible=()=>{if (document.visibilityState==="visible") refresh();};
-    refresh();
+    if (!current.current || detail[current.current.view]<detail[requestedView]) refresh();
     document.addEventListener("visibilitychange",onVisible);
     let updates;
     if (typeof BroadcastChannel!=="undefined") {
@@ -105,7 +112,7 @@ function AppearanceSession({accountId,displayOnly,children}) {
       active.current=false;reading.current?.abort();updates?.close();channel.current=null;
       document.removeEventListener("visibilitychange",onVisible);
     };
-  },[accountId,reload]);
+  },[accountId,reload,requestedView]);
 
   useLayoutEffect(()=>{
     if (!accountId) return;
@@ -116,11 +123,11 @@ function AppearanceSession({accountId,displayOnly,children}) {
   },[accountId,preferences,systemDark]);
 
   async function write(payload,expectedVersion) {
-    if (displayOnly || !current.current) throw Error("Recarga el aspecto de tu cuenta antes de guardar.");
+    if (view!=="editor" || current.current?.view!=="editor") throw Error("Recarga el aspecto de tu cuenta antes de guardar.");
     try {
       const result=await requestAppearance(endpoint,{method:"PUT",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({...payload,accountId,expectedVersion:expectedVersion ?? current.current.version})});
-      const next=accept(result);
+      const next=accept(result,"editor");
       channel.current?.postMessage(accountId);
       return next;
     } catch (reason) {
@@ -130,12 +137,14 @@ function AppearanceSession({accountId,displayOnly,children}) {
     }
   }
   const value={preferences,customCover:model?.customCover ?? null,procedures:model?.procedures ?? [],
-    version:model?.version ?? null,loading:Boolean(accountId && !model && !error),error,reload,profileImage,setProfileImage,
+    version:model?.version ?? null,loading:Boolean(accountId && (!model || detail[model.view]<detail[view]) && !error),error,reload,profileImage,setProfileImage,
     save:(next,customCover,version)=>write({preferences:next,customCover},version),reset:version=>write({reset:true},version)};
   return <Appearance.Provider value={value}>{children}</Appearance.Provider>;
 }
 
 export function AppearanceProvider({user,displayOnly=false,children}) {
   const accountId=user?.role==="employee" ? user.id : null;
-  return <AppearanceSession key={user?.id || "signed-out"} accountId={accountId} displayOnly={displayOnly}>{children}</AppearanceSession>;
+  const section=usePathname()?.split("/")[2] ?? "";
+  const view=displayOnly ? "game" : section==="cuenta" ? "editor" : !section || section==="expediente" ? "home" : "header";
+  return <AppearanceSession key={user ? user.role+":"+user.id : "signed-out"} accountId={accountId} view={view}>{children}</AppearanceSession>;
 }

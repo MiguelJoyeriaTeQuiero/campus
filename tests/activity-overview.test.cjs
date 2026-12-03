@@ -2,7 +2,7 @@
 
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {overview}=require('../server/activity-overview-request.cjs');
+const {overview,dashboard}=require('../server/activity-overview-request.cjs');
 
 function fixture() {
   const person={id:'ana',role:'employee',email:'ana@example.test',active:true};
@@ -41,4 +41,41 @@ test('el expediente recibe el relevo solo al cierre y los datos de empresa se li
   await assert.rejects(overview(db,null,'home'),{status:401});
   state.people[0].active=false;
   await assert.rejects(overview(db,person,'home'),{status:403});
+});
+
+test('inicio reúne actividad y vídeo con una sola lectura de formación y respeta permisos y fallos parciales',async()=>{
+  const {db,person,state}=fixture(), calls=[];
+  state.pathways=[];
+  const course=state.courses[0], video='https://example.test/clip.mp4';
+  course.contentUrl=video;
+  const row={courseId:course.id,materialId:'@principal',seconds:14,duration:20,source:video,updatedAt:'2026-12-01'};
+  let failure=null;
+  const store={read:async(key,initial)=>{
+    calls.push(key);
+    if (key===failure) throw Object.assign(Error('no disponible'),{status:503});
+    return key==='learning-progress:ana'?{items:[
+      {...row,seconds:20,completed:true,updatedAt:'2026-12-03'},row,{...row,seconds:10,updatedAt:'2026-11-30'}
+    ]}:db.read(key,initial);
+  }};
+  const model=await dashboard(store,person);
+  assert.equal(model.role,'employee');
+  assert.equal(model.activity.accountId,model.accountId);
+  assert.equal(model.progress.items[0].seconds,14);
+  assert.equal(model.progress.items.length,1);
+  assert.equal(calls.filter(s=>s==='training').length,1);
+  failure='learning-progress:ana';
+  assert.equal((await dashboard(store,person)).activity.nextAction.kind,'ensayo');
+  assert.equal((await dashboard(store,person)).progress,null);
+  failure='team-rehearsals-v1';
+  const partial=await dashboard(store,person);
+  assert.equal(partial.activity,null);
+  assert.equal(partial.progress.items[0].courseId,course.id);
+  calls.length=0;failure=null;
+  assert.equal((await dashboard(store,{role:'admin',id:'personas'})).progress,null);
+  assert.ok(calls.every(s=>!s.startsWith('learning-progress:')));
+  calls.length=0;
+  await assert.rejects(dashboard(store,null),{status:401});
+  assert.deepEqual(calls,[]);
+  state.people[0].active=false;
+  await assert.rejects(dashboard(store,person),{status:403});
 });

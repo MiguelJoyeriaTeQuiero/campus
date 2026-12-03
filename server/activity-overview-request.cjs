@@ -9,6 +9,7 @@ const {teamNextAction,teamEvidence} = require('./team-rehearsal-request.cjs');
 const {roleShiftSummary} = require('./role-shift-request.cjs');
 const {reinforcementSummary,insightsAdminSummary} = require('./team-insights-request.cjs');
 const {courseUpdatesSummary} = require('./course-updates-request.cjs');
+const {readPlayback} = require('./learning-request.cjs');
 
 function rehearsalSkills(events) {
   const skills=new Map();
@@ -22,12 +23,12 @@ function rehearsalSkills(events) {
   return [...skills.values()];
 }
 
-async function overview(db,actor,view) {
+async function overview(db,actor,view,training) {
   if (!actor) throw statusError(401,'Inicia sesión para ver tu actividad.');
   if (!['admin','employee'].includes(actor.role)) throw statusError(403,'Tu cuenta no tiene acceso al campus.');
   if (!['home','record'].includes(view)) throw statusError(400,'La vista solicitada no existe.');
   if (actor.role==='admin' && view==='record') throw statusError(403,'El expediente pertenece al espacio de alumno.');
-  const state=await readValidationState(db);
+  const state=await (training || readValidationState(db));
   if (actor.role==='admin') return {accountId:actor.id,support:await insightsAdminSummary(db,actor,state)};
   actorPerson(state,actor);
   const [team,refuerzo,role,update]=await Promise.all([
@@ -43,7 +44,26 @@ async function overview(db,actor,view) {
   return {accountId:actor.id,nextAction:action?{kind:action[0],...action[1]}:null};
 }
 
-function activityOverviewRequest(request,db=store) {
-  return campusWebRequest(request,db,actor=>overview(db,actor,new URL(request.url).searchParams.get('view') || 'home'));
+// The home panel can still offer an activity when video progress is temporarily unavailable.
+async function dashboard(db,actor) {
+  if (!actor || !['admin','employee'].includes(actor.role)) throw statusError(actor?403:401,'Inicia sesión con una cuenta del campus.');
+  const training=readValidationState(db);
+  const [activity,progress]=await Promise.allSettled([
+    overview(db,actor,'home',training), actor.role==='employee' ? readPlayback(actor,db,training,true) : null
+  ]);
+  for (const part of [activity,progress]) {
+    if (part.status!=='rejected') continue;
+    const status=part.reason?.status ?? part.reason?.statusCode;
+    if (status>=400 && status<500) throw part.reason;
+    if (!status) console.error('[Actividad de Inicio]',part.reason?.name,part.reason?.message);
+  }
+  return {accountId:actor.id,role:actor.role,
+    activity:activity.status==='fulfilled'?activity.value:null,
+    progress:progress.status==='fulfilled'?progress.value:null};
 }
-module.exports={activityOverviewRequest,overview};
+
+function activityOverviewRequest(request,db=store) {
+  const view=new URL(request.url).searchParams.get('view') || 'home';
+  return campusWebRequest(request,db,actor=>view==='dashboard'?dashboard(db,actor):overview(db,actor,view));
+}
+module.exports={activityOverviewRequest,overview,dashboard};
