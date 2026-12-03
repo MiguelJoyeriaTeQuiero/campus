@@ -1,0 +1,44 @@
+.cu-changes, .cu-course-list { display: grid; gap: clamp(16px,2.4vw,28px); }
+.cu-course-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr)); margin-block: 20px; }
+.cu-course {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 16px;
+  padding: clamp(16px,2vw,26px); border: 1px solid var(--border); border-radius: 20px;
+  background: var(--surface); box-shadow: var(--lift); overflow-wrap: anywhere;
+}
+.cu-course:hover { border-color: var(--tq-accent,var(--n)); }
+.cu-course-symbol { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--wash); color: var(--tq-accent,var(--n)); }
+.cu-course h2 { margin: 3px 0; font-size: 1.12rem; line-height: 1.25; }
+.cu-course p, .cu-course small, .cu-meta, .cu-origin { color: var(--mut); }
+.cu-catalog-link, .cu-origin, .cu-revision h3, .cu-editor-actions { display: flex; align-items: center; gap: 8px; }
+.cu-catalog-link { width: fit-content; margin-block: 0 22px; font-weight: 600; }
+.cu-catalog-link:hover { text-decoration: underline; }
+.cu-revision { overflow-wrap: anywhere; min-width: 0; }
+.cu-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: .82rem; }
+.cu-revision h2 { line-height: 1.15; margin: 0 0 7px; }
+.cu-origin { font-size: .86rem; }
+.cu-compare { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-block: 22px; }
+.cu-compare > div { background: var(--paper); border: 1px solid var(--border); border-radius: 16px; padding: clamp(14px,2vw,24px); }
+.cu-compare > div:last-child { background: var(--wash); border-inline-start: 3px solid var(--tq-accent,var(--n)); }
+.cu-compare h3 { font-size: .87rem; margin-bottom: 8px; }
+.cu-compare p, .cu-source p { white-space: pre-wrap; }
+.cu-revision details summary, .cu-history summary, .cu-source summary { cursor: pointer; font-weight: 600; }
+.cu-editor-actions { justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.cu-editor-actions details { flex: 1 1 240px; }
+.cu-editor-actions details p, .cu-check p { margin-block: 8px; }
+.cu-editor-actions .tx-button { align-self: flex-start; }
+.cu-publish h3 { margin: 10px 0 0; }
+.cu-source { background: var(--wash); border-radius: 12px; padding: 14px; overflow-wrap: anywhere; }
+.cu-source p { max-height: 10rem; overflow-y: auto; margin: 10px 0 0; font-size: .88rem; }
+.cu-check { border-top: 1px solid var(--border); padding-top: 20px; }
+.cu-check fieldset { display: grid; gap: 9px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.cu-check legend { padding: 0; margin-bottom: 12px; font-size: 1.1rem; font-weight: 650; }
+.cu-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 13px; cursor: pointer; }
+.cu-option:has(:checked) { background: var(--wash); border-color: var(--tq-accent,var(--n)); }
+.cu-option input { flex: none; margin: .25em 0; accent-color: var(--tq-accent,var(--n)); }
+.cu-check .tx-button, .cu-history .cu-changes { margin-top: 16px; }
+.cu-feedback { color: var(--mut); }
+.cu-history { margin-top: 22px; }
+@media (max-width:620px) {
+  .cu-compare { grid-template-columns: 1fr; }
+  .cu-course { gap: 10px; }
+}

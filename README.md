@@ -12,6 +12,8 @@ El alumno puede abrir **Mi cuenta · Apariencia** desde su avatar o desde el men
 
 ## Aprendizaje desde la tienda
 
+- **El escaparate de cinco segundos.** Desde Inicio, abre «Montar mi vitrina». Un montaje nuevo empieza con cuatro expositores vacíos. Arrastra una joya desde la bandeja hasta su soporte, o toca la joya y después el expositor. Puedes acercar los soportes al cristal, llevarlos al fondo y devolver joyas a la bandeja. Guarda el borrador en cualquier momento. Cuando tengas una pieza protagonista, ensaya el montaje o publícalo para que otra persona lo vea durante cinco segundos y elija la joya que recuerda primero. Cada cuenta aporta una respuesta por montaje publicado.
+  - En **Bandeja de joyas → Subir joya**, elige una foto o hazla con el móvil, escribe el nombre y selecciona el expositor. Revisa cómo queda sobre el soporte antes de añadirla. Las joyas que sube el Departamento de Personas aparecen en la bandeja de todo el equipo. Las que sube un alumno quedan en su bandeja personal y se ven en las vitrinas que publique con ellas.
 - **Ojo de joyera.** En Inicio, el alumno abre una pieza, amplía sus fotografías y marca el detalle que revisaría. Después puede comparar su marca con la del taller, leer la explicación y escucharla. Al resolver seis piezas distintas obtiene la insignia en su expediente. Desde **Inicio → Gestión del equipo → Ojo de joyera**, Personas puede preparar sus propios casos con hasta tres fotos, señalar la zona que se quiere enseñar, añadir una explicación y grabar o cargar su voz. Cada caso publicado tiene una etiqueta QR imprimible para colocar junto a la pieza de práctica.
 - **Continuar donde lo dejé.** Al reproducir un MP4 o WebM dentro del campus, el alumno guarda su posición en su cuenta. Al regresar a Inicio, **Continuar** abre el último vídeo pendiente en ese punto. Los enlaces a YouTube se reproducen fuera del campus. En **Catálogo → curso → Organizar por lecciones**, Personas agrupa materiales y ordena las lecciones. Las flechas junto a cada material permiten moverlo dentro de su lección.
 - **Modo mostrador.** Desde Inicio o el menú del campus se puede buscar un procedimiento por título, palabras clave o contenido de los pasos. Personas crea la ficha, puede guardarla como borrador y la publica para todas las tiendas. Cada actualización identifica su versión. Al archivar la ficha deja de estar disponible para el alumnado. Un procedimiento puede enlazar a un vídeo del catálogo en un minuto y segundo concretos.
@@ -45,6 +47,17 @@ Si ya utilizas el campus local y quieres añadir los ejemplos a la instalación 
 3. Abre una convocatoria desde el curso. Define fechas y plazas, y selecciona personas o un colectivo por centro, departamento, puesto o nivel.
 4. En la convocatoria, pasa asistencia en bloque y corrige las excepciones. Si la formación requiere una evaluación o una comprobación práctica, registra ese resultado para acreditar.
 5. Abre el expediente de la persona para consultar su inscripción y el resultado. Desde su propio acceso puede ver el itinerario, solicitar formación y consultar las decisiones.
+
+## Práctica y seguimiento del aprendizaje
+
+**Guía Te Quiero**, en el menú de alumnos y Personas, adapta los 13 capítulos de la guía general de 100 páginas. Permite buscar por tema o código, leer una ficha, abrir las fotografías de los cierres y practicar con situaciones de tienda. Cada ficha identifica sus páginas de origen. Las marcas de lectura y las fichas guardadas se conservan en la cuenta del lector. El servidor entrega el contenido y las ilustraciones a sesiones activas del campus.
+
+- **Inicio de alumno** da prioridad a un relevo de equipo pendiente, un refuerzo asignado, una actualización de curso o una simulación abierta. También permite retomar cuadernos y vídeos. **Así será tu primera semana** reúne el itinerario, la próxima sesión y un primer ensayo.
+- **Ensayo general** propone un caso de inventario entre tres personas. Cada participante ocupa un puesto y decide qué información pasa al siguiente. Al terminar, el equipo y Personas pueden recorrer el historial y ver las consecuencias.
+- **Gestión del equipo → ¿Dónde se atasca el equipo?** reúne las observaciones registradas en **Validación en tienda**. Personas puede abrir un curso, elegir un paso y asignar un refuerzo. El alumno lo practica desde **Mis refuerzos**. La siguiente observación compatible permite comparar el resultado.
+- En **Mi camino → Prueba tu próximo puesto**, el alumno puede simular un turno de tienda o de logística. Cada recorrido tiene tres decisiones y conserva el progreso. El resultado orienta el desarrollo profesional. Las acreditaciones se conceden mediante el proceso de formación habitual.
+- En la ficha de un curso, Personas puede publicar qué paso ha cambiado, la explicación y una pregunta de aplicación. **Cambios en mis cursos** muestra estas versiones a quienes ya tenían el curso acreditado al publicarse el cambio.
+- **Mi expediente → Mi mapa de competencias** permite abrir la actividad, la práctica observada o la acreditación que respalda cada entrada y consultar el siguiente paso.
 
 ## Presentar un concurso
 

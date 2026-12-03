@@ -14,6 +14,7 @@ const appearancePath = "/campus/cuenta/apariencia";
 const sections = {
   admin: [
     ["", "Inicio", "inicio"],
+    ["guia", "Guía Te Quiero", "layers"],
     ["catalogo", "Catálogo", "catalogo"],
     ["mostrador", "Mostrador", "store"],
     ["convocatorias", "Convocatorias", "convocatorias"],
@@ -23,6 +24,7 @@ const sections = {
   ],
   employee: [
     ["", "Inicio", "inicio"],
+    ["guia", "Guía Te Quiero", "layers"],
     ["camino", "Mi camino", "camino"],
     ["mostrador", "Mostrador", "store"],
     ["catalogo", "Catálogo", "catalogo"],
@@ -51,6 +53,8 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   const accountButton = useRef(null);
   const navButton = useRef(null);
   const drawer = useRef(null);
+  const closeNavButton = useRef(null);
+  const desktopNav = useRef(null);
   const items = sectionsFor(user?.role);
   const current = section === "practica" ? "catalogo" : section;
   const employee = user?.role === "employee";
@@ -85,7 +89,9 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   function dismissNavigation() {
     drawer.current?.close();
     setNavOpen(false);
-    navButton.current?.focus({ preventScroll: true });
+    const target=navButton.current?.getClientRects().length ? navButton.current :
+      (desktopNav.current?.querySelector('[aria-current="page"]') || desktopNav.current?.querySelector('a'));
+    target?.focus({preventScroll:true});
   }
 
   useEffect(() => {
@@ -118,10 +124,11 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
     if (!navOpen) return;
     const dialog = drawer.current;
     dialog.showModal();
+    closeNavButton.current?.focus({preventScroll:true});
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const desktop = window.matchMedia("(min-width: 1080px)");
-    function closeOnDesktop() { if (desktop.matches) setNavOpen(false); }
+    function closeOnDesktop() { if (desktop.matches) dismissNavigation(); }
     desktop.addEventListener("change", closeOnDesktop);
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
@@ -136,10 +143,10 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
         <img src="/marca/logo.svg" width="174" height="34" alt="Te Quiero"/>
       </Link>
       {user && <>
-        <nav className="tx-nav" aria-label="Campus"><NavItems items={items} current={current}/></nav>
+        <nav ref={desktopNav} className="tx-nav" aria-label="Campus"><NavItems items={items} current={current}/></nav>
         <div className={"tx-header-tools" + (employee ? " has-invitations" : "")}>
           {employee ? <GameInvitationBell/> : <Link className="tx-game-link" href="/directo"><Icon name="broadcast" size={16}/> TQ en directo</Link>}
-          <button className="tx-menu-trigger" ref={navButton} type="button" aria-label="Abrir menú de navegación" aria-expanded={navOpen} aria-haspopup="dialog"
+          <button className="tx-menu-trigger" ref={navButton} type="button" aria-label="Abrir menú de navegación" aria-expanded={navOpen} aria-haspopup="dialog" aria-controls={navOpen?"campus-navigation":undefined}
             onClick={() => { setAccountOpen(false); setNavOpen(true); }}>
             <Icon name="menu" size={20}/><span>Menú</span>
           </button>
@@ -155,18 +162,33 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
             </div>}
           </div>
         </div>
-        {navOpen && <dialog ref={drawer} className="tx-nav-sheet" aria-label="Navegación del campus"
+        {navOpen && <dialog ref={drawer} id="campus-navigation" className="tx-nav-sheet" aria-label="Navegación del campus"
           onCancel={event => { event.preventDefault(); dismissNavigation(); }}
-          onClick={event => { if (event.target === event.currentTarget) dismissNavigation(); }}>
+          onClick={event => {
+            if (event.target !== event.currentTarget) return;
+            const bounds=event.currentTarget.getBoundingClientRect();
+            if (event.clientX<bounds.left || event.clientX>bounds.right || event.clientY<bounds.top || event.clientY>bounds.bottom) dismissNavigation();
+          }}>
+          <div className="tx-sheet-heading">
+            <Link className="tx-brand" href="/campus" aria-label="Te Quiero, inicio del campus" onClick={dismissNavigation}>
+              <img src="/marca/logo.svg" width="174" height="34" alt="Te Quiero"/>
+            </Link>
+            <button type="button" ref={closeNavButton} className="tx-icon-button" aria-label="Cerrar menú" onClick={dismissNavigation}><Icon name="close" size={20}/></button>
+          </div>
           <div className="tx-sheet-body">
-            <div className="tx-sheet-heading"><strong>Menú del campus</strong><button type="button" className="tx-icon-button" aria-label="Cerrar menú" onClick={dismissNavigation}><Icon name="close"/></button></div>
-            <nav className="tx-sheet-nav" aria-label="Campus"><NavItems items={items} current={current} onNavigate={() => setNavOpen(false)}/></nav>
-            <Link className="tx-sheet-game" href="/directo" onClick={() => setNavOpen(false)}><Icon name="broadcast"/>{employee ? "Mis invitaciones a partidas" : "TQ en directo"}<Icon name="arrow" size={16}/></Link>
-            {employee && <Link className="tx-account-appearance tx-sheet-appearance" href={appearancePath} onClick={dismissNavigation}><Icon name="appearance" size={17}/>Mi cuenta · Apariencia</Link>}
-            <div className="tx-sheet-account">
-              <small>{user.email}</small>
-              <button type="button" onClick={editImage}><span className="profile-sheet-picture" aria-hidden="true"><Picture image={image} initials={initials}/></span>Cambiar imagen de perfil</button>
-              <button type="button" onClick={onLogout} disabled={logging}><Icon name="logout" size={16}/>Cerrar sesión</button>
+            <nav className="tx-sheet-nav" aria-label="Campus"><NavItems items={items} current={current} onNavigate={dismissNavigation}/></nav>
+            <div className="tx-sheet-secondary">
+              <Link className="tx-sheet-live" href="/directo" onClick={dismissNavigation}><Icon name="broadcast"/><span>{employee ? "Mis invitaciones a partidas" : "TQ en directo"}</span><Icon name="arrow" size={15}/></Link>
+              <details className="tx-sheet-profile">
+                <summary><span className="profile-sheet-picture" aria-hidden="true"><Picture image={image} initials={initials}/></span>
+                  <span><strong>Mi cuenta</strong><small>{user.name || user.email}</small></span><Icon name="down" size={16}/>
+                </summary>
+                <div>
+                  {employee && <Link href={appearancePath} aria-current={section==="cuenta"?"page":undefined} onClick={dismissNavigation}><Icon name="appearance" size={17}/>Apariencia</Link>}
+                  <button type="button" onClick={editImage}><Icon name="edit" size={17}/>Cambiar imagen de perfil</button>
+                  <button type="button" onClick={onLogout} disabled={logging}><Icon name="logout" size={17}/>{logging?"Cerrando sesión.":"Cerrar sesión"}</button>
+                </div>
+              </details>
             </div>
           </div>
         </dialog>}

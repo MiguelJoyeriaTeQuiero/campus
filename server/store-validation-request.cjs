@@ -168,14 +168,18 @@ function observe(state,actor,body) {
   });
 }
 
+async function readValidationState(campusStore) {
+  const state=await readTraining(campusStore);
+  if (process.env.TQ_DEMO==='1' && !state.validationDemoInstalled) return updateTraining(campusStore,installSample);
+  return state;
+}
+
 function storeValidationRequest(request,campusStore=store) {
   return campusWebRequest(request,campusStore,async actor=>{
     if (!actor) throw statusError(401,'Inicia sesión para consultar las prácticas en tienda.');
     if (!['admin','employee'].includes(actor.role)) throw statusError(403,'Tu cuenta no tiene acceso al campus.');
     if (request.method==='GET') {
-      let state=await readTraining(campusStore);
-      if (process.env.TQ_DEMO==='1' && !state.validationDemoInstalled) state=await updateTraining(campusStore,installSample);
-      return overview(state,actor);
+      return overview(await readValidationState(campusStore),actor);
     }
     if (!['POST','PUT'].includes(request.method)) throw statusError(405,'Método no disponible.');
     if (request.method==='PUT' && actor.role!=='admin') throw statusError(403,'Solo Personas puede configurar las prácticas y los responsables.');
@@ -192,4 +196,4 @@ function storeValidationRequest(request,campusStore=store) {
   });
 }
 
-module.exports={storeValidationRequest};
+module.exports={storeValidationRequest,readValidationState};

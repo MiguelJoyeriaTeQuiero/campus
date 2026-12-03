@@ -1,0 +1,5 @@
+.sc-share { position:relative; display:grid; gap:7px; justify-items:start; min-width:0; }
+.sc-share > small { color:var(--mut); max-width:42ch; }
+.sc-share .tx-field { width:100%; min-width:0; }
+.sc-share .tx-field input,.sc-share .tx-field select { width:100%; min-width:0; }
+.sc-share-status { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

@@ -14,6 +14,13 @@ import { Practice } from "../../../components/training/Practice";
 import { CounterDesk } from "../../../components/training/CounterDesk";
 import { WeeklyChallenges } from "../../../components/training/WeeklyChallenges";
 import { JewelerEye } from "../../../components/training/JewelerEye";
+import { Showcase } from "../../../components/training/Showcase";
+import { TeamRehearsal } from "../../../components/training/TeamRehearsal";
+import { RoleShift } from "../../../components/training/RoleShift";
+import { TeamInsights } from "../../../components/training/TeamInsights";
+import { CourseUpdates } from "../../../components/training/CourseUpdates";
+import { FirstWeek } from "../../../components/training/StudentActivities";
+import { Guide } from "../../../components/training/Guide";
 import { StoreValidation } from "../../../components/training/StoreValidation";
 import { AppearanceProvider } from "../../../components/training/appearance-context";
 import { AppearanceEditor } from "../../../components/training/AppearanceEditor";
@@ -25,7 +32,9 @@ const views = {
   "": Dashboard, catalogo: Catalog, convocatorias: Editions, camino: Pathways,
   personas: People, solicitudes: Requests, practica: Practice, expediente: MyRecord, mostrador: CounterDesk, retos: WeeklyChallenges,
   validaciones: StoreValidation, cuenta: AppearanceEditor,
-  "ojo-de-joyera": JewelerEye,
+  "ojo-de-joyera": JewelerEye, escaparate: Showcase,
+  ensayo: TeamRehearsal, turno: RoleShift, apoyo: TeamInsights, novedades: CourseUpdates, bienvenida: FirstWeek,
+  guia: Guide,
 };
 
 export default function Campus() {
@@ -99,7 +108,9 @@ export default function Campus() {
 
   const admin = user?.role === "admin";
   const personalAccount=section==="cuenta" && user?.role==="employee" && (route.length===1 || (route.length===2 && route[1]==="apariencia"));
-  const allowed = personalAccount || ["practica","retos","validaciones","ojo-de-joyera"].includes(section) || sectionsFor(user?.role).some(([path]) => path === section);
+  const allowed = personalAccount || (section==="bienvenida" && user?.role==="employee") ||
+    ["practica","retos","validaciones","ojo-de-joyera","escaparate","ensayo","turno","apoyo","novedades"].includes(section) ||
+    sectionsFor(user?.role).some(([path]) => path === section);
   const View = allowed ? views[section] : null;
   const props = { data, admin, user, route, navigate: path => router.push(txHref(path)), mutate, notice, refresh:load };
 
@@ -109,7 +120,7 @@ export default function Campus() {
     <main className="tx-main" id="tx-main" tabIndex={-1}>
       {error ? <section className="tx-panel tx-load-error"><ErrorBox message={error}/><Button onClick={() => window.location.reload()}>Volver a cargar</Button></section>
         : !user || !data ? <div className="tx-loading" role="status"><span aria-hidden="true"/>Cargando tu espacio de formación…</div>
-        : View ? <div key={pathname} className="tx-view"><View {...props}/></div>
+        : View ? <div key={section==="guia"?"guia:"+user.id:pathname} className="tx-view"><View {...props}/></div>
         : <Empty title="Página no disponible"><Link className="tx-link" href="/campus">Volver al inicio</Link></Empty>}
     </main>
     <div className={"tx-toast " + (toast ? "on" : "")} aria-live="polite" role="status">{toast}</div>

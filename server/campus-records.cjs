@@ -2,8 +2,8 @@
 
 // The web and API use domain objects. PostgreSQL stores one row per entity,
 // with the original array order and any fields from earlier campus versions.
-const trainingLists = ['people','courses','editions','enrollments','requests','pathways','practiceRecords'];
-const validationLists = {validationTemplates:'courseId',validationReviewers:'personId',validationReviews:'id'};
+const trainingLists = ['people','courses','editions','enrollments','requests','pathways','practiceRecords','courseUpdates','courseUpdateChecks'];
+const validationLists = {validationTemplates:'courseId',validationReviewers:'personId',validationReviews:'id',validationReinforcements:'id'};
 const roomKey = room => String(room.id ?? room.pin);
 const keyOf = row => JSON.stringify([row.kind, row.parent, row.id]);
 
@@ -57,11 +57,22 @@ function encode(section, state) {
     if (state.customCover) put('appearanceCover','cover',state.customCover);
   } else if (section === 'counter-procedures') {
     list('procedures','procedures');
+  } else if (section === 'five-second-showcase') {
+    header.people=[];
+    for (const person of state.people) put('showcasePerson',person.id,person,0,'person:'+person.id);
+    if (state.jewelPhotos) {
+      header.jewelPhotos=[];
+      for (const photo of state.jewelPhotos) put('showcasePhoto',photo.id,photo,0,'jewel:'+photo.id);
+    }
   } else if (section === 'jeweler-eye') {
     header.media=[];
     header.learners=[];
     for (const media of state.media) put('eyeMedia',media.id,media,0,'case:'+media.id);
     for (const learner of state.learners) put('eyeLearner',learner.id,learner,0,'person:'+learner.id);
+  } else if (section === 'team-rehearsals-v1') {
+    list('rooms','teamRehearsalRoom');
+  } else if (section.startsWith('role-shift:')) {
+    list('attempts','roleShiftAttempt');
   } else if (section === 'weekly-challenges') {
     list('challenges','challenges');
     list('attempts','weeklyAttempt',attempt=>JSON.stringify([attempt.challengeId,attempt.personId]));
@@ -87,12 +98,20 @@ function decode(rows) {
       state.items.push(row.payload);
     } else if (row.kind === 'appearanceCover') {
       state.customCover = row.payload;
+    } else if (row.kind === 'showcasePerson') {
+      state.people.push(row.payload);
+    } else if (row.kind === 'showcasePhoto') {
+      state.jewelPhotos.push(row.payload);
     } else if (row.kind === 'eyeMedia') {
       state.media.push(row.payload);
     } else if (row.kind === 'eyeLearner') {
       state.learners.push(row.payload);
     } else if (row.kind === 'challenges') {
       state.challenges.push(row.payload);
+    } else if (row.kind === 'teamRehearsalRoom') {
+      state.rooms.push(row.payload);
+    } else if (row.kind === 'roleShiftAttempt') {
+      state.attempts.push(row.payload);
     } else if (row.kind === 'weeklyAttempt') {
       state.attempts.push(row.payload);
     } else if (['accounts','logins','attempts','devices'].includes(row.kind)) {

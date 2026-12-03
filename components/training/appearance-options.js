@@ -10,6 +10,7 @@ export const homeChoices = [
 ];
 
 export const sectionChoices = [
+  {id:"guia", label:"Guía Te Quiero", icon:"catalogo"},
   {id:"catalogo", label:"Catálogo", icon:"catalogo"},
   {id:"mostrador", label:"Modo mostrador", icon:"store"},
   {id:"convocatorias", label:"Mi calendario", icon:"convocatorias"},
@@ -19,6 +20,11 @@ export const sectionChoices = [
   {id:"validaciones", label:"Validación en tienda", icon:"checklist"},
   {id:"directo", label:"TQ en directo", icon:"broadcast"},
   {id:"ojo-de-joyera", label:"Ojo de joyera", icon:"gem"},
+  {id:"escaparate", label:"El escaparate de cinco segundos", icon:"store"},
+  {id:"ensayo", label:"Ensayo general", icon:"personas"},
+  {id:"turno", label:"Prueba tu próximo puesto", icon:"camino"},
+  {id:"apoyo", label:"Mis refuerzos", icon:"checklist"},
+  {id:"novedades", label:"Cambios en mis cursos", icon:"catalogo"},
 ];
 
 export const coverChoices = [

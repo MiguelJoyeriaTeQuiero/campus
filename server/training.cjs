@@ -483,6 +483,17 @@ function practice(state,actor,courseId,moduleId,body) {
   }
   return {...response,modules:LEADERSHIP_PRACTICE.map(({id,title,duration,lead,sections,question,options})=>({id,title,duration,lead,sections,question,options,completed:!!progress?.completed.includes(id)}))};
 }
+function unfinishedWorkbook(state,actor) {
+  const enrolled=new Set(state.enrollments.filter(row=>row.personId===actor.id).map(row=>row.courseId));
+  for (const row of state.practiceRecords || []) {
+    if (row.personId!==actor.id || !enrolled.has(row.courseId)) continue;
+    const course=state.courses.find(item=>item.id===row.courseId);
+    if (!course || !hasPractice(course)) continue;
+    const next=LEADERSHIP_PRACTICE.find(step=>!row.completed.includes(step.id));
+    if (next) return {title:next.title,detail:course.title,route:'practica/'+encodeURIComponent(course.id)};
+  }
+  return null;
+}
 async function findTrainingPerson(store,email) {
   if (typeof email !== 'string' || !email.trim()) return null;
   const state = await readTraining(store);
@@ -614,6 +625,6 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   });
 }
 
-module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse, visibleCourses, moveCourseLesson, readTraining, updateTraining, actorPerson, hasPractice };
+module.exports = { handleTraining, findTrainingPerson, activePersonIds, visibleCourse, visibleCourses, moveCourseLesson, readTraining, updateTraining, actorPerson, hasPractice, unfinishedWorkbook };
 
 

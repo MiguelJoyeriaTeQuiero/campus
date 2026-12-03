@@ -5,6 +5,7 @@ const config = {
   poweredByHeader: false,
   reactStrictMode: true,
   outputFileTracingRoot: __dirname,
+  outputFileTracingIncludes: { '/campus/guia/laminas/*': ['./server/guide-plates/*.webp'] },
   experimental: { cpus: 2 }
 };
 

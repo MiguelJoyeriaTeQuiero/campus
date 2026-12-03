@@ -151,7 +151,7 @@ function Assignment({row,canObserve,onObserve}) {
 }
 
 export function StoreValidation() {
-  const params=useSearchParams(), personFilter=params.get("persona");
+  const params=useSearchParams(), personFilter=params.get("persona"), enrollmentFilter=params.get("inscripcion");
   const [model,setModel]=useState(null), [error,setError]=useState(""), [attempt,setAttempt]=useState(0);
   const [editor,setEditor]=useState(""),[subject,setSubject]=useState(null),[message,setMessage]=useState("");
   const [filter,setFilter]=useState(""),[credit,setCredit]=useState(""),[center,setCenter]=useState(""),[term,setTerm]=useState("");
@@ -171,7 +171,7 @@ export function StoreValidation() {
   if (error) return <div className="tx-panel"><ErrorBox message={error}/><Button onClick={refresh}>Reintentar</Button></div>;
   if (!model) return <div className="tx-loading" role="status"><span/>Cargando prácticas en tienda.</div>;
   const manage=model.canManage, review=model.canReview;
-  const scoped=model.assignments.filter(r=>!personFilter || r.personId===personFilter);
+  const scoped=model.assignments.filter(r=>(!personFilter || r.personId===personFilter) && (!enrollmentFilter || enrollmentFilter===r.enrollmentId));
   const centers=[...new Set(scoped.map(r=>r.center).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   const list=scoped.filter(r=>(!filter || filter===r.status) && (!credit || credit===r.creditStatus) && (!center || center===r.center) && matches([r.personName,r.courseTitle,r.editionTitle,r.center].join(" "),term.trim()));
   return <div className="validation-desk">
@@ -179,7 +179,7 @@ export function StoreValidation() {
       action={manage && <div className="tx-actions"><Button variant="light" icon="personas" onClick={()=>{setEditor("reviewers");setMessage("");}}>Gestionar responsables</Button>
         <Button icon="checklist" onClick={()=>{setEditor("template");setMessage("");}}>Configurar pasos</Button></div>}/>
     {message && <p role="status" className="validation-message"><Icon name="check" size={16}/>{message}</p>}
-    {personFilter && (manage || review) && <Link className="tx-back" href="/campus/validaciones"><Icon name="back" size={15}/>Ver todo el seguimiento</Link>}
+    {(enrollmentFilter || (personFilter && (manage || review))) && <Link className="tx-back" href="/campus/validaciones"><Icon name="back" size={15}/>{manage || review?"Ver todo el seguimiento":"Ver todas mis prácticas"}</Link>}
     {scoped.length>0 && <div className="validation-filters">
       <Search value={term} onChange={setTerm} placeholder={manage || review?"Buscar por persona o curso":"Buscar por curso"}/>
       {centers.length>1 && <Field label="Centro"><select value={center} onChange={e=>setCenter(e.target.value)}><option value="">Todos los centros</option>{centers.map(c=><option key={c}>{c}</option>)}</select></Field>}

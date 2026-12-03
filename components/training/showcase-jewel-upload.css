@@ -1,0 +1,38 @@
+.tx-modal:has(.sc-jewel-upload) { background:var(--surface,#fff); }
+.sc-jewel-upload-body { display:grid; grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); align-items:start; gap:clamp(16px,2.2vw,28px); }
+.sc-jewel-upload-fields { display:grid; gap:16px; }
+.sc-jewel-preview { margin:0; }
+.sc-jewel-preview-room {
+  position:relative; isolation:isolate; display:grid; align-items:end; justify-items:center; overflow:hidden;
+  min-height:220px; padding:16px 3px 25px; border-radius:15px;
+  background:#183732 url("/materiales/escaparate/fondo.webp") center center/cover no-repeat;
+}
+.sc-jewel-preview-stand { position:relative; display:block; }
+.sc-jewel-preview-stand::before {
+  content:""; position:absolute; inset:auto 0 -3%; height:9%; z-index:-1;
+  background:radial-gradient(ellipse,#38240b75,transparent 71%); transform:skewX(-14deg);
+}
+.sc-jewel-preview figcaption,.sc-jewel-photo-field small,.sc-jewel-progress { display:block; color:var(--mut); font-size:12px; line-height:1.55; }
+.sc-jewel-preview figcaption { margin-top:7px; }
+.sc-jewel-photo-field { display:grid; gap:7px; }
+.sc-jewel-photo-field strong,.sc-jewel-cutout { color:var(--ink); font-size:13px; font-weight:600; }
+.sc-jewel-pickers { display:flex; flex-wrap:wrap; gap:7px; }
+.sc-jewel-picker { position:relative; overflow:hidden; cursor:pointer; }
+.sc-jewel-picker:focus-within { outline:2px solid var(--n); outline-offset:2px; }
+.sc-jewel-picker input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.sc-jewel-picker:has(input:disabled) { opacity:.5; }
+.sc-jewel-pickers .sc-jewel-camera { display:none; }
+.sc-jewel-cutout { display:flex; align-items:center; gap:8px; min-height:28px; cursor:pointer; }
+.sc-jewel-cutout input { width:17px; height:17px; flex:none; margin:0; accent-color:var(--n); }
+.sc-jewel-upload .tx-form-actions { margin-top:20px; }
+.sc-jewel-progress,.sc-jewel-upload .tx-error { margin-top:14px; }
+@media(pointer:coarse),(max-width:650px) {
+  .sc-jewel-pickers .sc-jewel-camera { display:inline-flex; }
+}
+@media(max-width:580px) {
+  .sc-jewel-upload-body { grid-template-columns:minmax(0,1fr); gap:15px; }
+  .sc-jewel-preview-room { min-height:140px; height:140px; padding-bottom:12px; background-position:50% 63%; }
+  .sc-jewel-preview-stand { max-height:118px; max-width:55%; width:auto!important; height:100%; }
+  .sc-jewel-upload-fields { gap:12px; }
+  .sc-jewel-upload .tx-form-actions { gap:7px; justify-content:space-between; }
+}

@@ -6,6 +6,7 @@ import {CourseMaterials} from "./CourseMaterials";
 import {CourseHero} from "./CourseHero";
 import {Intro,Field,Button,Modal,Icon,Empty,ErrorBox,Search,Status,useAction,matches,txHref,dateLabel,durationLabel,formObject} from "./ui";
 import {AssignedCourses, PositionPlan, assignmentLabels} from "./PositionPlan";
+import {RoleShiftInvite} from "./RoleShift";
 import "./management.css";
 
 const coverage={attendance:"Asistencia",assessment:"Evaluación",checklist:"Checklist práctico"};
@@ -88,6 +89,8 @@ export function Catalog({data,route,mutate,notice,admin,refresh}) {
         {own&&course.hasPractice && <Link className="tx-button" href={txHref("practica/"+course.id)}>Abrir cuaderno de prácticas <Icon name="arrow" size={16}/></Link>}
       </>}
     </CourseHero>
+    {(admin || data.enrollments.some(e=>e.courseId===course.id && e.personId===data.me?.id && e.accredited)) &&
+      <Link className="tx-back" href={txHref("novedades/"+encodeURIComponent(course.id))}><Icon name="layers" size={17}/> Novedades de este curso <Icon name="arrow" size={15}/></Link>}
     <CourseMaterials key={course.id} course={course} admin={admin} enrolled={Boolean(own)} accountId={data.me?.id} mutate={mutate} notice={notice} refresh={refresh}/>
     <div className="tx-columns">
       <section className="tx-panel"><h2>Convocatorias</h2>
@@ -127,6 +130,7 @@ export function Pathways({data,admin,mutate,notice}){
   return <>
     <Intro eyebrow={admin?"Desarrollo profesional":data.me?.position} title={admin?"Itinerarios por puesto":"Mi camino"} description={admin?"Elige qué cursos corresponden a cada puesto y nivel.":"Consulta las formaciones que corresponden a tu nivel y tu progreso."} action={admin&&<Button icon="add" onClick={()=>setForm({})}>Nuevo itinerario</Button>}/>
     <div className="tx-stack">
+      <RoleShiftInvite/>
       {!admin && <AssignedCourses data={data} person={data.me}/>}
       <PositionPlan data={data} admin={admin}/>
       {data.pathways.map(path=>{

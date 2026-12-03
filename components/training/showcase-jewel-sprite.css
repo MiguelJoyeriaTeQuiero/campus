@@ -1,0 +1,19 @@
+.sc-jewel-sprite {
+  position:absolute; inset:0; display:block; pointer-events:none; user-select:none;
+}
+.sc-jewel-sprite img {
+  position:absolute; display:block; object-fit:contain; pointer-events:none;
+}
+.sc-jewel-sprite .sc-jewel-support {
+  inset:0; width:100%; height:100%; object-position:center bottom;
+}
+.sc-jewel-sprite .sc-jewel-photo {
+  left:50%; top:var(--jewel-top); width:var(--jewel-width); height:var(--jewel-height);
+  transform:translateX(-50%); object-position:center;
+  filter:drop-shadow(0 1px 1px rgba(48,28,10,.24));
+}
+.sc-jewel-sprite[data-stand="colgante"] { --jewel-top:16%; --jewel-width:64%; --jewel-height:60%; }
+.sc-jewel-sprite[data-stand="aros"] { --jewel-top:16%; --jewel-width:87%; --jewel-height:39%; }
+.sc-jewel-sprite[data-stand="aros"] .sc-jewel-photo { object-position:center top; }
+.sc-jewel-sprite[data-stand="alianza"] { --jewel-top:4%; --jewel-width:51%; --jewel-height:59%; }
+.sc-jewel-sprite[data-stand="pulsera"] { --jewel-top:32%; --jewel-width:87%; --jewel-height:40%; }

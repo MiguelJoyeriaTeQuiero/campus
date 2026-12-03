@@ -1,0 +1,89 @@
+.rs-shell {
+  display: grid;
+  gap: calc(clamp(20px, 3.2vw, 42px) * var(--tq-space, 1));
+  max-width: 1152px;
+  margin-inline: auto;
+  font-size: calc(15px * var(--tq-scale, 1));
+}
+.rs-shell :is(h1,h2,p,small), .rs-invite span { overflow-wrap: anywhere; }
+.rs-shell h1, .rs-shell h2, .rs-invite strong { letter-spacing: -.045em; line-height: 1.12; }
+.rs-shell h1 { font-size: calc(clamp(32px, 4.4vw, 60px) * var(--tq-scale, 1)); }
+.rs-shell h2 { font-size: calc(clamp(22px, 2.4vw, 33px) * var(--tq-scale, 1)); }
+.rs-shell h1:focus:not(:focus-visible) { outline: none; }
+.rs-shell .rs-back { justify-self: start; }
+.rs-intro, .rs-result-head { display: grid; gap: .8em; }
+.rs-intro p, .rs-result-head p { color: var(--mut); max-width: 62ch; font-size: 1.05em; }
+.rs-meta, .rs-saved, .rs-hour { color: var(--n); font-size: .86em; font-weight: 650; }
+.rs-meta { display: inline-flex; gap: .48em; align-items: center; }
+.rs-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.rs-role, .rs-history, .rs-next, .rs-decisions, .rs-scene, .rs-shift-info {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+}
+.rs-role { display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--lift); }
+.rs-image { aspect-ratio: 3.6; min-height: 100px; background: var(--wash); overflow: hidden; }
+.rs-image img { width: 100%; height: 100%; object-fit: cover; }
+.rs-role-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .65em; padding: calc(clamp(20px, 2.5vw, 34px) * var(--tq-space, 1)); }
+.rs-role-body p { color: var(--mut); max-width: 44ch; flex: 1; }
+.rs-role-body .tx-button { margin-top: .55em; }
+.rs-history, .rs-next, .rs-decisions { padding: calc(clamp(20px, 2.8vw, 38px) * var(--tq-space, 1)); }
+.rs-history ul, .rs-decisions, .rs-timeline { margin: 0; list-style: none; }
+.rs-history ul { margin-top: 1em; padding: 0; }
+.rs-history li + li, .rs-decisions li + li { border-top: 1px solid var(--border); }
+.rs-history li a, .rs-next { display: flex; align-items: center; justify-content: space-between; gap: 1em; }
+.rs-history li a { padding-block: .9em; }
+.rs-history li a small { display: block; color: var(--mut); }
+.rs-history-action, .rs-next-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .65em; }
+.rs-history-action { color: var(--n); font-weight: 650; }
+.rs-situation { display: grid; grid-template-columns: minmax(200px, .7fr) minmax(0, 1.85fr); gap: clamp(16px, 2vw, 26px); align-items: start; }
+.rs-shift-info, .rs-scene { padding: calc(clamp(22px, 3.2vw, 42px) * var(--tq-space, 1)); }
+.rs-shift-info { background: linear-gradient(145deg, var(--wash), var(--surface)); }
+.rs-shift-info h2 { margin: .5em 0 1.15em; }
+.rs-shift-info p { margin-top: .7em; color: var(--mut); font-size: .87em; }
+.rs-timeline { display: flex; gap: 4px; padding: 0; }
+.rs-timeline li { position: relative; flex: 1; min-width: 0; font-size: .85em; font-variant-numeric: tabular-nums; color: var(--mut); }
+.rs-rail { display: block; height: 4px; margin-bottom: .45em; border-radius: 10px; background: var(--border); }
+.rs-timeline .rs-done .rs-rail { background: var(--n); }
+.rs-timeline li[aria-current] { color: var(--n); font-weight: 700; }
+.rs-timeline li[aria-current] .rs-rail { background: var(--n); height: 8px; margin-bottom: calc(.45em - 4px); }
+.rs-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.rs-scene h1 { font-size: calc(clamp(28px, 3.3vw, 44px) * var(--tq-scale, 1)); margin-bottom: .45em; }
+.rs-prompt { color: var(--mut); max-width: 64ch; }
+.rs-options { display: grid; gap: .6em; border: 0; padding: 0; margin: 1.3em 0; min-width: 0; }
+.rs-options legend { float: left; width: 100%; padding: 0; font-weight: 650; }
+.rs-options label { display: flex; align-items: start; gap: .7em; padding: .9em 1em; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.rs-options label:hover, .rs-options label:has(:checked) { background: var(--wash); border-color: var(--n); }
+.rs-options input { width: 1.1em; height: 1.1em; margin: .2em 0 0; flex: none; accent-color: var(--tq-deep, #00557f); }
+.rs-options span { min-width: 0; overflow-wrap: anywhere; }
+.rs-context, .rs-tip { display: flex; align-items: start; gap: .6em; }
+.rs-context { border-inline-start: 3px solid var(--n); padding: .65em .9em; margin-bottom: 1.5em; background: var(--wash); }
+.rs-context strong { display: block; }
+.rs-context svg, .rs-tip svg { margin-top: .22em; color: var(--n); }
+.rs-decisions li { display: grid; grid-template-columns: auto 1fr; gap: clamp(14px, 2.5vw, 34px); padding-block: 1.35em; }
+.rs-decisions li:first-child { padding-top: 0; }
+.rs-decisions li:last-child { padding-bottom: 0; }
+.rs-decisions h2 { margin: .12em 0 .45em; font-size: 1.5em; }
+.rs-decisions li p + p { margin-top: .42em; }
+.rs-hour { font-variant-numeric: tabular-nums; padding-block-start: .2em; }
+.rs-tip { color: var(--mut); }
+.rs-next h2 { margin-bottom: .35em; }
+.rs-next-links { justify-content: flex-end; gap: 1em; }
+.rs-invite { display: flex; align-items: center; gap: clamp(14px, 2vw, 25px); padding: calc(clamp(19px, 2.8vw, 32px) * var(--tq-space, 1)); border: 1px solid var(--border); border-radius: 20px; background: linear-gradient(110deg, var(--surface), var(--wash)); }
+.rs-invite > span:nth-child(2) { flex: 1; min-width: 0; }
+.rs-invite-icon { display: grid; place-items: center; flex: none; border-radius: 14px; width: 48px; height: 48px; background: var(--surface); color: var(--n); border: 1px solid var(--border); }
+.rs-invite strong { font-size: calc(clamp(20px, 2vw, 28px) * var(--tq-scale, 1)); }
+.rs-invite small { display: block; color: var(--mut); margin-top: .35em; font-size: calc(14px * var(--tq-scale, 1)); }
+.rs-invite:hover { border-color: var(--n); }
+@media (max-width: 760px) {
+  .rs-situation { grid-template-columns: minmax(0, 1fr); }
+  .rs-shift-info h2 { margin-bottom: .6em; }
+  .rs-shift-info, .rs-scene { padding: calc(20px * var(--tq-space, 1)); }
+  .rs-next, .rs-next-links { align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+  .rs-roles { grid-template-columns: minmax(0, 1fr); }
+  .rs-decisions li { grid-template-columns: minmax(0, 1fr); gap: .25em; }
+  .rs-invite-icon { width: 38px; height: 38px; }
+  .rs-history-action { gap: .2em; }
+}

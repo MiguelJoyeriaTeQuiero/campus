@@ -162,7 +162,6 @@
   padding-block: clamp(15px, 1.8vw, 22px);
 }
 .mg-session + .mg-session { border-top: 1px solid #e2eaf0; }
-.mg-session .tx-date { flex: 0 0 48px; min-height: 48px; }
 .mg-session-copy { flex: 1; min-width: 0; }
 .mg-session-copy strong { font-size: 14px; line-height: 1.4; display: block; overflow-wrap: anywhere; }
 .mg-session-copy small, .mg-occupancy { display: block; font-size: 11px; color: var(--mut); }
@@ -192,8 +191,8 @@
   .mg-course-grid { grid-template-columns: 1fr; }
   .mg-course-copy { margin-block: 14px; }
   .mg-course-hero { border-radius: 20px; }
-  .mg-session { display: grid; grid-template-columns: 43px minmax(0, 1fr) auto; gap: 5px 10px; }
-  .mg-session .tx-date { grid-column: 1; grid-row: 1 / span 2; min-height: 44px; }
+  .mg-session { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 10px; }
+  .mg-session .tx-date { grid-column: 1; grid-row: 1 / span 2; }
   .mg-session-copy { grid-column: 2; grid-row: 1; }
   .mg-session .tx-status { grid-column: 2; grid-row: 2; justify-self: start; }
   .mg-session > .tx-icon { grid-column: 3; grid-row: 1 / span 2; }

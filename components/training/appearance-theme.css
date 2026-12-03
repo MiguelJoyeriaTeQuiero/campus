@@ -32,7 +32,7 @@ html:is([data-tq-mode="dark"],[data-tq-accent]:not([data-tq-accent="tq"])) {
   & .tx { --n: var(--tq-accent); --a: var(--tq-accent); }
   & .tq-game { --g-navy: var(--tq-accent); }
   & .g-live-room { --room-navy: var(--tq-accent); }
-  & .tx :is(.tx-button,a.tx-button,.learn-hero .learn-primary,.tx-sheet-game):not(.light,.ivory,.danger),
+  & .tx :is(.tx-button,a.tx-button,.learn-hero .learn-primary):not(.light,.ivory,.danger),
   & .tq-game .g-btn:not(.g-ghost,.g-white),
   & .profile-avatar-style input:checked + span, & .tqi-count {
     background: var(--tq-button); color: white; border-color: transparent;

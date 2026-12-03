@@ -25,6 +25,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "reflect-metadata": "0.2.2",
+    "sharp": "0.35.5",
     "rxjs": "7.8.2",
     "@next/env": "16.4.2"
   }
