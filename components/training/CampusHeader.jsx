@@ -57,7 +57,7 @@ export function CampusHeader({ user, section, pathname, onLogout, logging, notic
   const closeNavButton = useRef(null);
   const desktopNav = useRef(null);
   const items = sectionsFor(user?.role);
-  const current = section === "practica" ? "catalogo" : section;
+  const current = section === "practica" ? "catalogo" : section === "acogidas" ? "personas" : section;
   const employee = user?.role === "employee";
   const accountId = user?.id, role = user?.role;
   const initials = (user?.name || user?.email || "").trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();

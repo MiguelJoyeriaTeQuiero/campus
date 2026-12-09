@@ -3,6 +3,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {overview,dashboard}=require('../server/activity-overview-request.cjs');
+const {defaultPreferences}=require('../server/appearance-options.cjs');
 
 function fixture() {
   const person={id:'ana',role:'employee',email:'ana@example.test',active:true};
@@ -60,6 +61,7 @@ test('inicio reúne actividad y vídeo con una sola lectura de formación y resp
   const model=await dashboard(store,person);
   assert.equal(model.role,'employee');
   assert.equal(model.activity.accountId,model.accountId);
+  assert.deepEqual(model.appearance,{accountId:person.id,version:0,preferences:defaultPreferences(),procedures:[],customCover:null});
   assert.equal(model.progress.items[0].seconds,14);
   assert.equal(model.progress.items.length,1);
   assert.equal(calls.filter(s=>s==='training').length,1);
@@ -70,12 +72,44 @@ test('inicio reúne actividad y vídeo con una sola lectura de formación y resp
   const partial=await dashboard(store,person);
   assert.equal(partial.activity,null);
   assert.equal(partial.progress.items[0].courseId,course.id);
+  failure='student-appearance:ana';
+  const withoutAppearance=await dashboard(store,person);
+  assert.equal(withoutAppearance.appearance,null);
+  assert.equal(withoutAppearance.activity.nextAction.kind,'ensayo');
+  assert.equal(withoutAppearance.progress.items[0].seconds,14);
   calls.length=0;failure=null;
-  assert.equal((await dashboard(store,{role:'admin',id:'personas'})).progress,null);
-  assert.ok(calls.every(s=>!s.startsWith('learning-progress:')));
+  const admin=await dashboard(store,{role:'admin',id:'personas'});
+  assert.equal(admin.progress,null);
+  assert.equal(admin.appearance,null);
+  assert.ok(calls.every(s=>!s.startsWith('learning-progress:') && !s.startsWith('student-appearance:')));
   calls.length=0;
   await assert.rejects(dashboard(store,null),{status:401});
   assert.deepEqual(calls,[]);
   state.people[0].active=false;
   await assert.rejects(dashboard(store,person),{status:403});
+});
+
+test('inicio valida insignias con la formación compartida y difiere las fotos privadas hasta verificar la cuenta',async()=>{
+  const {db,person,state}=fixture(), calls=[];
+  state.pathways=[];
+  person.career={awards:[['Disponible','Logro alcanzado']]};
+  const photo='data:image/jpeg;base64,imagen-de-la-cuenta';
+  const preferences={...defaultPreferences(),cover:'gems',coverPosition:31,favoriteBadge:'Disponible',featuredBadges:['Disponible','Retirada']};
+  const store={read:async(key,initial,partition)=>{
+    calls.push({key,partition});
+    // Older records may still have the photo in the header.
+    if (key==='student-appearance:ana') return {version:4,preferences,customCover:photo};
+    return db.read(key,initial,partition);
+  }};
+  const selected=await dashboard(store,person);
+  assert.equal(selected.appearance.customCover,null);
+  assert.deepEqual(selected.appearance.preferences,{...preferences,featuredBadges:['Disponible']});
+  assert.equal(calls.filter(c=>c.key==='training').length,1);
+  assert.deepEqual(calls.filter(c=>c.key==='student-appearance:ana'),[{key:'student-appearance:ana',partition:'display'}]);
+  preferences.cover='custom';
+  calls.length=0;
+  const deferred=await dashboard(store,person);
+  assert.deepEqual(deferred.appearance,{accountId:'ana',version:4,preferences:{cover:'custom',coverPosition:31},partial:true});
+  assert.ok(!JSON.stringify(deferred).includes(photo));
+  assert.deepEqual(calls.filter(c=>c.key==='student-appearance:ana'),[{key:'student-appearance:ana',partition:'display'}]);
 });

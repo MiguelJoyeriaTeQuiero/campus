@@ -1,6 +1,8 @@
 import { createContext } from "react";
 import { readGuideSession } from "./guide-content-cache.mjs";
 import { startHomeRead } from "./home-read.mjs";
+import { coverSource } from "./appearance-options";
+import { actionPhoto, preloadHeroPhoto } from "./student-hero-photo";
 
 export const CampusNavigation = createContext(null);
 
@@ -10,6 +12,7 @@ const views = {
   "convocatorias": {snapshot: true, load: () => import("./Editions").then(module => module.Editions)},
   "camino": {snapshot: true, load: () => import("./Catalog").then(module => module.Pathways)},
   "personas": {snapshot: true, load: () => import("./People").then(module => module.People)},
+  "acogidas": {load: () => import("./Onboardings").then(module => module.Onboardings)},
   "solicitudes": {snapshot: true, load: () => import("./People").then(module => module.Requests)},
   "practica": {snapshot: true, load: () => import("./Practice").then(module => module.Practice)},
   "expediente": {snapshot: true, load: () => import("./MyRecord").then(module => module.MyRecord)},
@@ -17,6 +20,7 @@ const views = {
   "retos": {snapshot: true, load: () => import("./WeeklyChallenges").then(module => module.WeeklyChallenges)},
   "cuenta": {snapshot: true, load: () => import("./AppearanceEditor").then(module => module.AppearanceEditor)},
   "bienvenida": {snapshot: true, load: () => import("./StudentActivities").then(module => module.FirstWeek)},
+  "bienvenida/acogida": {load: () => import("./WelcomeDay").then(module => module.WelcomeDay)},
   "validaciones": {load: () => import("./StoreValidation").then(module => module.StoreValidation)},
   "ojo-de-joyera": {load: () => import("./JewelerEye").then(module => module.JewelerEye)},
   "escaparate": {load: () => import("./Showcase").then(module => module.Showcase)},
@@ -38,14 +42,45 @@ export async function readSession(snapshotEndpoint, signal) {
   return result;
 }
 
+let lastActionPhoto=null;
+
+export function warmStudentPhoto(accountId,cover) {
+  if (!cover || cover==="custom") return;
+  const previous=lastActionPhoto?.accountId===accountId ? lastActionPhoto.src : null;
+  preloadHeroPhoto(coverSource(cover) || previous || actionPhoto(null));
+}
+
+function prepareHomeRead() {
+  const controller = new AbortController();
+  const home = startHomeRead(controller.signal);
+  home.result.then(model => {
+    const appearance = model.appearance;
+    if (controller.signal.aborted || model.role !== "employee" || appearance?.accountId !== model.accountId) return;
+    const cover = appearance.preferences.cover;
+    if (cover === "custom" || (model.activity && model.activity.accountId !== model.accountId)) return;
+    const src=actionPhoto(model.activity?.nextAction);
+    lastActionPhoto={accountId:model.accountId,src};
+    preloadHeroPhoto(coverSource(cover) || src);
+  }).catch(() => {});
+  return {controller,home};
+}
+
+// On direct entry the HTML has already requested the supplemental data. Its public
+// photo can start as soon as the campus module runs, before React mounts the panel.
+let firstHome = typeof window !== "undefined" && /^\/campus\/?$/.test(window.location.pathname) ? prepareHomeRead() : null;
+
 export function startCampusPage(pathname) {
   const section = pathname.split("/")[2] || "";
-  const view = Object.hasOwn(views,section) ? views[section] : null;
-  const controller = new AbortController();
+  const viewKey = /^\/campus\/bienvenida\/acogida\/?$/.test(pathname) ? "bienvenida/acogida" : section;
+  const view = Object.hasOwn(views,viewKey) ? views[viewKey] : null;
+  const prepared = !section ? firstHome || prepareHomeRead() : null;
+  if (firstHome && firstHome !== prepared) firstHome.controller.abort();
+  firstHome = null;
+  const controller = prepared?.controller || new AbortController();
   const {signal} = controller;
   const snapshotEndpoint = section === "" ? "/api/training/home" : view?.snapshot ? "/api/training/bootstrap" : null;
   const session = section === "guia" ? readGuideSession(signal) : readSession(snapshotEndpoint,signal);
-  const home = section === "" ? startHomeRead(signal) : null;
+  const home = prepared?.home || null;
   const result = Promise.all([session,view?.load()]).then(([model,View]) => ({
     pathname, user:model.user, data:model.snapshot, guide:model.guide, home, View, signal, snapshotEndpoint
   }));

@@ -156,11 +156,13 @@ test('la cabecera y el inicio consultan solo los datos de apariencia que muestra
     assert.deepEqual(calls.map(c=>c.section),[section]);
   }
   const editor=await call(celia), shortcut={type:'procedure',id:editor.procedures[0].id};
-  const prefs={...defaults,shortcuts:[shortcut],featuredBadges:['Ojo de joyera'],favoriteBadge:'Ojo de joyera',cover:'custom'};
+  const prefs={...defaults,shortcuts:[shortcut],featuredBadges:['Ojo de joyera'],favoriteBadge:'Ojo de joyera',cover:'custom',coverPosition:37};
   assert.equal((await call(celia,{accountId:'celia',expectedVersion:0,preferences:prefs,customCover:cover})).status,200);
   calls.length=0;
   const header=await read('header');
   assert.equal(header.preferences.favoriteBadge,prefs.favoriteBadge);
+  assert.equal(header.preferences.cover,'custom');
+  assert.equal(header.preferences.coverPosition,37);
   assert.ok(!Object.hasOwn(header,'customCover') && !Object.hasOwn(header,'procedures'));
   assert.deepEqual(calls.map(c=>c.section),[section,'training']);
   assert.deepEqual(calls[0].kinds,['header']);

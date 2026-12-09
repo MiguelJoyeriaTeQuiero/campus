@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import {Icon,dateLabel,txHref} from "./ui";
-import {coverStyle} from "./appearance-options";
+import {coverSource} from "./appearance-options";
+import {actionPhoto,heroImageProps} from "./student-hero-photo";
 import {materialAnchor,videoTime} from "./course-progress";
 import "./student-activities.css";
 
@@ -35,10 +36,10 @@ function suggestedAction({activity,unfinished,progress,data,featured,path,starte
   return {title:"Elige qué practicar hoy",detail:"Vive un turno de otro puesto y descubre cómo resolverías tres decisiones de su día a día.",label:"Probar otro puesto",route:"turno"};
 }
 
-export function StudentHero({activity,unfinished,progress,data,featured,path,starter,name,preferences,customCover,children}) {
+export function StudentHero({activity,unfinished,progress,data,featured,path,starter,name,preferences,customCover,coverReady,children}) {
   const action=suggestedAction({activity,unfinished,progress,data,featured,path,starter});
-  const image=coverStyle(preferences,customCover);
-  const photo=action.photo || (action.kind==="ensayo"?"/fotos/mesa-taller.webp":"/fotos/taller-joyero.webp");
+  const selected=coverSource(preferences.cover,customCover);
+  const photo=coverReady && (selected || (!activity.loading && actionPhoto(action)));
   return <header className="student-action-hero" data-cover={preferences.cover}>
     <div className="student-action-copy">
       <p className="student-action-greeting">Hola, {name}{(data.prototypeDemo || data.prototypeLearner) && " · Datos del prototipo"}</p>
@@ -50,7 +51,10 @@ export function StudentHero({activity,unfinished,progress,data,featured,path,sta
         <button type="button" className="tx-link" onClick={activity.retry}>Reintentar</button></div>}
       {children}
     </div>
-    <div className="student-action-photo" aria-hidden="true" style={image.backgroundImage?image:{backgroundImage:'url("'+photo+'")'}}/>
+    <div className="student-action-photo" aria-hidden="true">
+      {photo && <img {...heroImageProps(photo)} alt="" fetchPriority="high" loading="eager"
+        style={selected ? {objectPosition:"center "+preferences.coverPosition+"%"} : undefined}/>}
+    </div>
   </header>;
 }
 

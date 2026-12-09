@@ -13,7 +13,8 @@
 .tx .student-action-copy h1 { font:600 calc(clamp(30px,3.7vw,56px)*var(--tq-scale,1))/1.08 var(--sans); color:var(--ink); letter-spacing:-.05em; text-wrap:balance; overflow-wrap:anywhere; margin:0; }
 .tx .student-action-detail { color:var(--mut); line-height:1.55; max-width:52ch; margin:.8em 0 0; }
 .student-action-copy > .tx-button { margin-top:1.2em; }
-.student-action-photo { min-height:100%; background-position:center; background-size:cover; background-repeat:no-repeat; border-radius:clamp(28px,5vw,95px) 0 0 0; }
+.student-action-photo { position:relative; overflow:hidden; min-height:100%; border-radius:clamp(28px,5vw,95px) 0 0 0; }
+.student-action-photo img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
 .student-activity-notice { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; color:var(--mut); }
 .team-support-priority { display:grid; gap:9px; justify-items:start; }
 .team-support-priority p { color:var(--mut); }

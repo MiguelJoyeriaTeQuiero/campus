@@ -6,9 +6,9 @@ import { preload } from "react-dom";
 import { CampusHeader } from "../../components/training/CampusHeader";
 import { GameInvitationProvider } from "../../components/training/GameInvitations";
 import { getDeviceForLogout } from "../../components/training/DeviceInvitations";
-import { AppearanceProvider } from "../../components/training/appearance-context";
+import { AppearanceProvider, knownStudentCover } from "../../components/training/appearance-context";
 import { clearGuideContent } from "../../components/training/guide-content-cache.mjs";
-import { CampusNavigation, readSession, startCampusPage } from "../../components/training/campus-navigation";
+import { CampusNavigation, readSession, startCampusPage, warmStudentPhoto } from "../../components/training/campus-navigation";
 import { txHref } from "../../components/training/ui";
 import "./[[...path]]/campus.css";
 import "../../components/training/appearance-theme.css";
@@ -72,6 +72,8 @@ export default function CampusLayout({children}) {
   function prepare(destination) {
     if (destination === pathname || !/^\/campus(?:\/|$)/.test(destination)) return;
     discardPending();
+    const openingHome=/^\/campus\/?$/.test(destination);
+    if (openingHome && user?.role==="employee") warmStudentPhoto(user.id,knownStudentCover(user.id));
     pending.current = startCampusPage(destination);
     // Drop an unclaimed request if the link cancels or the router never commits.
     expiry.current = setTimeout(discardPending,15000);
@@ -139,7 +141,7 @@ export default function CampusLayout({children}) {
   }
 
   return <CampusNavigation.Provider value={{screen:current,navigate,mutate,notice,refresh,onSessionExpired:access}}>
-    <AppearanceProvider user={user}><GameInvitationProvider key={user?.id || "anon"} user={user}>
+    <AppearanceProvider user={user} managedHome home={current?.home}><GameInvitationProvider key={user?.id || "anon"} user={user}>
       <div className="tx" onClickCapture={handleClick}>
         <a href="#tx-main" className="tx-skip">Saltar al contenido</a>
         <CampusHeader user={user} section={section} pathname={pathname} onLogout={logout} logging={logging} notice={notice}/>

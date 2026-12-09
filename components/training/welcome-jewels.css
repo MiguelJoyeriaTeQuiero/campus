@@ -1,0 +1,131 @@
+.welcome-jewel-picker {
+  container: jewel-picker / inline-size;
+  display: grid;
+  min-width: 0;
+  gap: calc(clamp(16px, 1.5vw, 22px) * var(--tq-space, 1));
+}
+
+.welcome-jewel-picker .welcome-jewel-tray {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.welcome-jewel-picker .welcome-jewel-tray legend {
+  padding: 0 0 calc(16px * var(--tq-space, 1));
+  color: var(--ink);
+  font: 600 calc(clamp(22px, 2vw, 29px) * var(--tq-scale, 1))/1.18 var(--sans);
+  letter-spacing: -.045em;
+}
+
+.welcome-jewel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 14px);
+}
+
+@container jewel-picker (min-width: 28rem) {
+  .welcome-jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.welcome-jewel-card { position: relative; min-width: 0; cursor: pointer; }
+.welcome-jewel-card > input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.welcome-jewel-print {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.welcome-jewel-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.24;
+  object-fit: cover;
+}
+
+.welcome-jewel-caption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 42px;
+  padding: 8px clamp(7px, 1vw, 12px);
+  background: inherit;
+  font-size: calc(clamp(12px, 1.02vw, 15px) * var(--tq-scale, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+.welcome-jewel-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid var(--mut);
+}
+.welcome-jewel-mark svg { width: 12px; height: 12px; opacity: 0; stroke-width: 2.5; }
+
+.welcome-jewel-card > input:checked + .welcome-jewel-print {
+  background: var(--tq-tint, var(--wash));
+  border-color: var(--n);
+  box-shadow: 0 0 0 1px var(--n);
+}
+.welcome-jewel-card > input:checked + .welcome-jewel-print .welcome-jewel-mark {
+  background: var(--tq-button, var(--n));
+  border-color: transparent;
+}
+.welcome-jewel-card > input:checked + .welcome-jewel-print svg { opacity: 1; }
+.welcome-jewel-card > input:focus-visible + .welcome-jewel-print {
+  outline: 2px solid var(--n);
+  outline-offset: 3px;
+}
+
+.welcome-jewel-own {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: calc(14px * var(--tq-scale, 1));
+  cursor: pointer;
+}
+.welcome-jewel-own > input { width: 17px; height: 17px; margin: 0; accent-color: var(--n); }
+.welcome-jewel-own:has(:checked) { color: var(--n); font-weight: 600; }
+.welcome-jewel-picker .tx-field small { color: var(--mut); font-size: .88em; font-weight: 400; }
+.welcome-jewel-picker textarea::placeholder { color: var(--mut); opacity: 1; }
+
+@media (hover: hover) {
+  .welcome-jewel-card:hover .welcome-jewel-print { border-color: var(--n); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .welcome-jewel-print img { transition: transform 220ms ease-out; }
+  html:not([data-tq-motion="reduced"]) .welcome-jewel-card:hover img { transform: scale(1.055); }
+}
+@media (forced-colors: active) {
+  .welcome-jewel-card > input:checked + .welcome-jewel-print { outline: 2px solid Highlight; }
+  .welcome-jewel-card > input:checked + .welcome-jewel-print .welcome-jewel-mark { color: Highlight; }
+}

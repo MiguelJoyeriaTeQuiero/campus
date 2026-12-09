@@ -223,7 +223,9 @@ export function People({ data, route, mutate, navigate, notice }) {
   return <>
     {selected ? <Record person={selected} data={data} edit={() => setEditor(selected)} access={() => setAccess(selected)} /> : selectedId ? <div className="people-card"><h1>Persona no disponible</h1><Link className="people-link" href="/campus/personas">Volver al directorio <ControlIcon type="arrow"/></Link></div> :
       <div className="people-page">
-        <Intro eyebrow="Directorio del equipo" title="Personas" description="Consulta las acreditaciones y el recorrido formativo de cada persona." action={<Button icon="add" onClick={() => setEditor({new:true})}>Dar de alta</Button>}/>
+        <Intro eyebrow="Directorio del equipo" title="Personas" description="Consulta las acreditaciones y el recorrido formativo de cada persona." action={<div className="tx-actions">
+          <Link className="tx-button light" href="/campus/acogidas">Onboarding de incorporaciones</Link>
+          <Button icon="add" onClick={() => setEditor({new:true})}>Dar de alta</Button></div>}/>
         <section className="people-card people-roster">
           <div className="people-list-tools"><label className="people-search"><ControlIcon type="search"/><input aria-label="Buscar personas" type="search" placeholder="Buscar por nombre, puesto o correo" value={filter} onChange={e => setFilter(e.target.value)}/></label>
             <select aria-label="Filtrar por centro" value={center} onChange={e => setCenter(e.target.value)}><option value="">Todos los centros</option>{Array.from(new Set(data.people.map(p => p.center).filter(Boolean))).sort().map(c => <option key={c}>{c}</option>)}</select>

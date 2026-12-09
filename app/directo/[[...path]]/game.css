@@ -121,7 +121,11 @@
   min-height: clamp(300px, 26vw, 400px); padding-block: clamp(38px, 5.5vw, 78px);
 }
 .g-hub-copy h1 { font-size: clamp(50px, 5.9vw, 88px); letter-spacing: -.07em; line-height: 1.03; }
-.g-hub-copy h1 span { color: #00557f; background: linear-gradient(100deg,#00557f,#087ba5 90%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.g-hub-copy h1 span {
+  color: #00557f; background: linear-gradient(100deg,#00557f,#087ba5 90%);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  padding-inline-end: .08em; margin-inline-end: -.08em;
+}
 .g-hub-copy p { max-width: 470px; margin: 16px 0 23px; color: var(--g-muted); font-size: clamp(14px, 1.16vw, 17px); text-wrap: pretty; }
 .g-sculpture { position: relative; width: min(100%, 370px); aspect-ratio: 1.7; justify-self: center; pointer-events: none; }
 .g-sculpt { position: absolute; filter: drop-shadow(7px 15px 9px #2e5b6e27); }

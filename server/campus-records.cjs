@@ -71,6 +71,9 @@ function encode(section, state) {
     for (const learner of state.learners) put('eyeLearner',learner.id,learner,0,'person:'+learner.id);
   } else if (section === 'team-rehearsals-v1') {
     list('rooms','teamRehearsalRoom');
+  } else if (section === 'onboardings-v1') {
+    header.sessions = [];
+    for (const session of state.sessions) put('onboardingSession',session.id,session,0,session.id);
   } else if (section.startsWith('role-shift:')) {
     list('attempts','roleShiftAttempt');
   } else if (section === 'weekly-challenges') {
@@ -110,6 +113,8 @@ function decode(rows) {
       state.challenges.push(row.payload);
     } else if (row.kind === 'teamRehearsalRoom') {
       state.rooms.push(row.payload);
+    } else if (row.kind === 'onboardingSession') {
+      state.sessions.push(row.payload);
     } else if (row.kind === 'roleShiftAttempt') {
       state.attempts.push(row.payload);
     } else if (row.kind === 'weeklyAttempt') {

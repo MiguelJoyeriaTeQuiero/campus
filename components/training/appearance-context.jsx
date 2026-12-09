@@ -23,6 +23,9 @@ export const useAppearance=()=>useContext(Appearance);
 
 // Keep only visual settings for the last verified account during campus navigation.
 let lastLook=null;
+export function knownStudentCover(accountId) {
+  return accountId && lastLook?.accountId===accountId ? lastLook.cover : null;
+}
 function visualSettings({theme,accent,textSize,spacing,reduceMotion}) {
   return {theme,accent,textSize,spacing,reduceMotion};
 }
@@ -36,7 +39,7 @@ async function requestAppearance(url,options={}) {
   return result;
 }
 
-function AppearanceSession({accountId,view,children}) {
+function AppearanceSession({accountId,view,managedHome,home,children}) {
   const [model,setModel]=useState(null), [error,setError]=useState("");
   const [profileImage,setProfileImage]=useState(null);
   const [initialLook,setInitialLook]=useState(()=>lastLook?.accountId===accountId ? {...defaults,...lastLook.settings} : defaults);
@@ -55,7 +58,7 @@ function AppearanceSession({accountId,view,children}) {
     if (previous?.version===result.version && detail[previous.view]>detail[loadedView]) return previous;
     const next={...previous,...result,view:loadedView,preferences:{...defaults,...result.preferences}};
     current.current=next;
-    lastLook={accountId,settings:visualSettings(next.preferences)};
+    lastLook={accountId,settings:visualSettings(next.preferences),cover:result.preferences.cover ?? knownStudentCover(accountId)};
     setModel(next);setError("");
     return next;
   },[accountId]);
@@ -98,9 +101,21 @@ function AppearanceSession({accountId,view,children}) {
   useEffect(()=>{
     active.current=true;
     if (!accountId) {lastLook=null;return ()=>{active.current=false;};}
+    let disposed=false;
     const refresh=()=>{reload().catch(()=>{});};
     const onVisible=()=>{if (document.visibilityState==="visible") refresh();};
-    if (!current.current || detail[current.current.view]<detail[requestedView]) refresh();
+    if (view==="home" && managedHome) {
+      // The route verifies the signed-in user independently of the early activity read.
+      home?.result.then(model=>{
+        if (disposed) return;
+        const next=model.appearance;
+        if (model.role==="employee" && model.accountId===accountId && next?.accountId===accountId) {
+          if (!next.partial) {accept(next,"home");return;}
+          if (current.current?.version===next.version && current.current.customCover) return;
+        }
+        refresh();
+      }).catch(()=>{if (!disposed) refresh();});
+    } else if (!current.current || detail[current.current.view]<detail[requestedView]) refresh();
     document.addEventListener("visibilitychange",onVisible);
     let updates;
     if (typeof BroadcastChannel!=="undefined") {
@@ -109,10 +124,10 @@ function AppearanceSession({accountId,view,children}) {
       channel.current=updates;
     }
     return ()=>{
-      active.current=false;reading.current?.abort();updates?.close();channel.current=null;
+      disposed=true;active.current=false;reading.current?.abort();updates?.close();channel.current=null;
       document.removeEventListener("visibilitychange",onVisible);
     };
-  },[accountId,reload,requestedView]);
+  },[accountId,reload,requestedView,view,managedHome,home,accept]);
 
   useLayoutEffect(()=>{
     if (!accountId) return;
@@ -136,15 +151,17 @@ function AppearanceSession({accountId,view,children}) {
       throw reason;
     }
   }
-  const value={preferences,customCover:model?.customCover ?? null,procedures:model?.procedures ?? [],
+  const coverReady=Boolean(error || (model && model.view!=="game" && (preferences.cover!=="custom" || model.customCover)));
+  const value={preferences,coverReady,customCover:model?.customCover ?? null,procedures:model?.procedures ?? [],
     version:model?.version ?? null,loading:Boolean(accountId && (!model || detail[model.view]<detail[view]) && !error),error,reload,profileImage,setProfileImage,
     save:(next,customCover,version)=>write({preferences:next,customCover},version),reset:version=>write({reset:true},version)};
   return <Appearance.Provider value={value}>{children}</Appearance.Provider>;
 }
 
-export function AppearanceProvider({user,displayOnly=false,children}) {
+export function AppearanceProvider({user,displayOnly=false,managedHome=false,home,children}) {
   const accountId=user?.role==="employee" ? user.id : null;
   const section=usePathname()?.split("/")[2] ?? "";
   const view=displayOnly ? "game" : section==="cuenta" ? "editor" : !section || section==="expediente" ? "home" : "header";
-  return <AppearanceSession key={user ? user.role+":"+user.id : "signed-out"} accountId={accountId} view={view}>{children}</AppearanceSession>;
+  return <AppearanceSession key={user ? user.role+":"+user.id : "signed-out"} accountId={accountId} view={view}
+    managedHome={managedHome && !section} home={home}>{children}</AppearanceSession>;
 }

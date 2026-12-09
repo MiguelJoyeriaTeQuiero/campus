@@ -668,6 +668,10 @@ async function handleTraining({method,parts,body,actor,store,files=require('./co
   if (!actor) fail(401,'Inicia sesión para acceder a formación.');
   if (!['admin','employee'].includes(actor.role)) fail(403,'Tu cuenta no tiene acceso a formación.');
   const [collection,id,action] = parts;
+  if (collection==='onboardings' && parts.length===1) {
+    if (actor.role!=='admin') fail(403,'Solo el Departamento de Personas puede gestionar las acogidas.');
+    return require('./onboardings.cjs').handleOnboardings(method,body,store);
+  }
   if (method==='GET' && (collection==='bootstrap' || collection==='home') && parts.length===1) {
     const {id:userId,name,email,role}=actor;
     const state=await readTraining(store);

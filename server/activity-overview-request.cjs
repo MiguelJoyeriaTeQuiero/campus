@@ -10,6 +10,7 @@ const {roleShiftSummary} = require('./role-shift-request.cjs');
 const {reinforcementSummary,insightsAdminSummary} = require('./team-insights-request.cjs');
 const {courseUpdatesSummary} = require('./course-updates-request.cjs');
 const {readPlayback} = require('./learning-request.cjs');
+const {readHomeAppearance} = require('./appearance-request.cjs');
 
 function rehearsalSkills(events) {
   const skills=new Map();
@@ -28,12 +29,18 @@ async function overview(db,actor,view,training) {
   if (!['admin','employee'].includes(actor.role)) throw statusError(403,'Tu cuenta no tiene acceso al campus.');
   if (!['home','record'].includes(view)) throw statusError(400,'La vista solicitada no existe.');
   if (actor.role==='admin' && view==='record') throw statusError(403,'El expediente pertenece al espacio de alumno.');
-  const state=await (training || readValidationState(db));
-  if (actor.role==='admin') return {accountId:actor.id,support:await insightsAdminSummary(db,actor,state)};
+  const stateRead=training || readValidationState(db);
+  if (actor.role==='admin') return {accountId:actor.id,support:await insightsAdminSummary(db,actor,await stateRead)};
+  const [state,summaries]=await Promise.all([
+    stateRead, Promise.allSettled([view==='home'?teamNextAction(db,actor):teamEvidence(db,actor),roleShiftSummary(db,actor)])
+  ]);
   actorPerson(state,actor);
-  const [team,refuerzo,role,update]=await Promise.all([
-    view==='home'?teamNextAction(db,actor):teamEvidence(db,actor),
-    reinforcementSummary(db,actor,state),roleShiftSummary(db,actor),courseUpdatesSummary(db,actor,state)
+  const [team,role]=summaries.map(result=>{
+    if (result.status==='rejected') throw result.reason;
+    return result.value;
+  });
+  const [refuerzo,update]=await Promise.all([
+    reinforcementSummary(db,actor,state),courseUpdatesSummary(db,actor,state)
   ]);
   if (view==='record') return {accountId:actor.id,competencies:[
     ...role.competencies,...rehearsalSkills(team),...refuerzo.competencies,...update.competencies
@@ -48,8 +55,10 @@ async function overview(db,actor,view,training) {
 async function dashboard(db,actor) {
   if (!actor || !['admin','employee'].includes(actor.role)) throw statusError(actor?403:401,'Inicia sesión con una cuenta del campus.');
   const training=readValidationState(db);
-  const [activity,progress]=await Promise.allSettled([
-    overview(db,actor,'home',training), actor.role==='employee' ? readPlayback(actor,db,training,true) : null
+  const student=actor.role==='employee';
+  const [activity,progress,appearance]=await Promise.allSettled([
+    overview(db,actor,'home',training), student ? readPlayback(actor,db,training,true) : null,
+    student ? readHomeAppearance(db,actor,null,{training,deferCustom:true}) : null
   ]);
   for (const part of [activity,progress]) {
     if (part.status!=='rejected') continue;
@@ -59,7 +68,8 @@ async function dashboard(db,actor) {
   }
   return {accountId:actor.id,role:actor.role,
     activity:activity.status==='fulfilled'?activity.value:null,
-    progress:progress.status==='fulfilled'?progress.value:null};
+    progress:progress.status==='fulfilled'?progress.value:null,
+    appearance:appearance.status==='fulfilled'?appearance.value:null};
 }
 
 function activityOverviewRequest(request,db=store) {

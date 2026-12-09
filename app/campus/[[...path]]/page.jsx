@@ -19,7 +19,7 @@ export default function CampusPage() {
   const {data,user,guide,home,View} = screen;
   const admin = user.role === "admin";
   const personalAccount=section==="cuenta" && user.role==="employee" && (route.length===1 || (route.length===2 && route[1]==="apariencia"));
-  const allowed = personalAccount || (section==="bienvenida" && user.role==="employee") ||
+  const allowed = personalAccount || (section==="acogidas" && admin) || (section==="bienvenida" && user.role==="employee") ||
     ["practica","retos","validaciones","ojo-de-joyera","escaparate","ensayo","turno","apoyo","novedades"].includes(section) ||
     sectionsFor(user.role).some(([path]) => path === section);
   if (!allowed || !View) return <Empty title="Página no disponible"><Link className="tx-link" href="/campus">Volver al inicio</Link></Empty>;

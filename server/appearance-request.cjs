@@ -15,6 +15,53 @@ function visualPreferences({theme,accent,textSize,spacing,reduceMotion}) {
   return {theme,accent,textSize,spacing,reduceMotion};
 }
 
+function requireStudent(actor) {
+  if (!actor) throw statusError(401,'Inicia sesión para personalizar tu cuenta.');
+  if (actor.role!=='employee') throw statusError(403,'La apariencia personal corresponde al perfil de alumno.');
+}
+
+async function earnedAwards(db,actor,training) {
+  const person=actorPerson(await (training || readTraining(db)),actor);
+  return new Set((person.career?.awards || []).map(([title])=>title));
+}
+
+async function publishedProcedures(db) {
+  return (await readProcedures(db)).filter(p=>p.status==='published')
+    .map(({id,title})=>({id,title})).sort((a,b)=>a.title.localeCompare(b.title,'es'));
+}
+
+function present(actor,state,awards,procedures,includePhoto) {
+  const procedureIds=new Set(procedures.map(p=>p.id));
+  const prefs=state.preferences;
+  return {accountId:actor.id,version:state.version,...(includePhoto && {customCover:state.customCover}),procedures,preferences:{
+    ...prefs,
+    shortcuts:prefs.shortcuts.filter(s=>s.type!=='procedure' || procedureIds.has(s.id)),
+    featuredBadges:prefs.featuredBadges.filter(id=>awards.has(id)),
+    favoriteBadge:awards.has(prefs.favoriteBadge) ? prefs.favoriteBadge : null
+  }};
+}
+
+async function readHomeAppearance(db,actor,known=null,{training,deferCustom=false}={}) {
+  requireStudent(actor);
+  const section='student-appearance:'+actor.id;
+  // The display partition omits the separate photo record.
+  let state=await db.read(section,initialState(),'display');
+  if (state.preferences.cover==='custom') {
+    if (deferCustom) {
+      const {cover,coverPosition}=state.preferences;
+      return {accountId:actor.id,version:state.version,preferences:{cover,coverPosition},partial:true};
+    }
+    if (known!==String(state.version) && !state.customCover) state=await db.read(section,initialState());
+  }
+  const prefs=state.preferences, shortcuts=new Set(prefs.shortcuts.filter(s=>s.type==='procedure').map(s=>s.id));
+  const [awards,procedures]=await Promise.all([
+    prefs.favoriteBadge || prefs.featuredBadges.length ? earnedAwards(db,actor,training) : new Set(),
+    shortcuts.size ? publishedProcedures(db) : []
+  ]);
+  if (prefs.cover!=='custom') state={...state,customCover:null};
+  return present(actor,state,awards,procedures.filter(p=>shortcuts.has(p.id)),known!==String(state.version));
+}
+
 function choose(value, options, label) {
   if (!options.includes(value)) throw statusError(400,'Revisa el valor de '+label+'.');
   return value;
@@ -58,8 +105,7 @@ function preferencesFrom(input, awards, procedures) {
 
 async function appearanceRequest(request, campusStore=store) {
   return campusWebRequest(request,campusStore,async actor=>{
-    if (!actor) throw statusError(401,'Inicia sesión para personalizar tu cuenta.');
-    if (actor.role!=='employee') throw statusError(403,'La apariencia personal corresponde al perfil de alumno.');
+    requireStudent(actor);
     if (!['GET','PUT'].includes(request.method)) throw statusError(405,'Método no disponible.');
     const writing = request.method==='PUT';
     const body = writing ? await readCommand(request,720000) : null;
@@ -67,44 +113,18 @@ async function appearanceRequest(request, campusStore=store) {
     if (writing && (!Number.isSafeInteger(body.expectedVersion) || body.expectedVersion<0)) throw statusError(400,'Recarga tu apariencia antes de guardar.');
     const section = 'student-appearance:'+actor.id;
     const query = new URL(request.url).searchParams;
-    // A partition read includes the section header and omits the separate photo record.
     const readSettings = () => campusStore.read(section,initialState(),'display');
     const readAll = () => campusStore.read(section,initialState());
-    const readAwards = async () => {
-      const person = actorPerson(await readTraining(campusStore),actor);
-      return new Set((person.career?.awards || []).map(([title])=>title));
-    };
-    const readPublished = async () => (await readProcedures(campusStore)).filter(p=>p.status==='published')
-      .map(({id,title})=>({id,title})).sort((a,b)=>a.title.localeCompare(b.title,'es'));
-    function present(state,awards,procedures,includePhoto) {
-      const procedureIds=new Set(procedures.map(p=>p.id));
-      const prefs = state.preferences;
-      return {accountId:actor.id, version:state.version, ...(includePhoto && {customCover:state.customCover}), procedures, preferences:{
-        ...prefs,
-        shortcuts:prefs.shortcuts.filter(s=>s.type!=='procedure' || procedureIds.has(s.id)),
-        featuredBadges:prefs.featuredBadges.filter(id=>awards.has(id)),
-        favoriteBadge:awards.has(prefs.favoriteBadge) ? prefs.favoriteBadge : null
-      }};
-    }
     if (!writing) {
       const view=query.get('view'), known=query.get('knownCover');
-      if (query.get('display')==='1' || view==='header' || view==='home') {
-        let state=await readSettings();
+      if (query.get('display')==='1' || view==='header') {
+        const state=await readSettings();
         if (query.get('display')==='1') return {accountId:actor.id,version:state.version,preferences:visualPreferences(state.preferences)};
-        if (view==='header') {
-          const favorite=state.preferences.favoriteBadge;
-          return {accountId:actor.id,version:state.version,preferences:{...visualPreferences(state.preferences),
-            favoriteBadge:favorite && (await readAwards()).has(favorite) ? favorite : null}};
-        }
-        if (state.preferences.cover==='custom' && known!==String(state.version) && !state.customCover) state=await readAll();
-        const prefs=state.preferences, shortcuts=new Set(prefs.shortcuts.filter(s=>s.type==='procedure').map(s=>s.id));
-        const [awards,procedures]=await Promise.all([
-          prefs.favoriteBadge || prefs.featuredBadges.length ? readAwards() : new Set(),
-          shortcuts.size ? readPublished() : []
-        ]);
-        if (prefs.cover!=='custom') state={...state,customCover:null};
-        return present(state,awards,procedures.filter(p=>shortcuts.has(p.id)),known!==String(state.version));
+        const {cover,coverPosition,favoriteBadge}=state.preferences;
+        return {accountId:actor.id,version:state.version,preferences:{...visualPreferences(state.preferences),cover,coverPosition,
+          favoriteBadge:favoriteBadge && (await earnedAwards(campusStore,actor)).has(favoriteBadge) ? favoriteBadge : null}};
       }
+      if (view==='home') return readHomeAppearance(campusStore,actor,known);
       async function editableState() {
         if (known!==null && /^\d+$/.test(known)) {
           const state=await readSettings();
@@ -112,10 +132,10 @@ async function appearanceRequest(request, campusStore=store) {
         }
         return readAll();
       }
-      const [state,awards,procedures]=await Promise.all([editableState(),readAwards(),readPublished()]);
-      return present(state,awards,procedures,known!==String(state.version));
+      const [state,awards,procedures]=await Promise.all([editableState(),earnedAwards(campusStore,actor),publishedProcedures(campusStore)]);
+      return present(actor,state,awards,procedures,known!==String(state.version));
     }
-    const [awards,procedures]=await Promise.all([readAwards(),readPublished()]);
+    const [awards,procedures]=await Promise.all([earnedAwards(campusStore,actor),publishedProcedures(campusStore)]);
     const procedureIds = new Set(procedures.map(p=>p.id));
     const reset = body.reset===true;
     const preferences = reset ? defaultPreferences() : preferencesFrom(body.preferences,awards,procedureIds);
@@ -137,9 +157,9 @@ async function appearanceRequest(request, campusStore=store) {
         state.customCover=customCover;
         state.version+=1;
       }
-      return present(state,awards,procedures,true);
+      return present(actor,state,awards,procedures,true);
     });
   });
 }
 
-module.exports = {appearanceRequest};
+module.exports = {appearanceRequest,readHomeAppearance};

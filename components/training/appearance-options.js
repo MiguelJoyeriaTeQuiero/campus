@@ -34,8 +34,12 @@ export const coverChoices = [
   {id:"gems", label:"Gemas", src:"/fotos/mesa-taller.webp"},
 ];
 
+export function coverSource(cover, customCover) {
+  return cover === "custom" ? customCover : coverChoices.find(item=>item.id===cover)?.src;
+}
+
 export function coverStyle(preferences, customCover) {
-  const src = preferences.cover === "custom" ? customCover : coverChoices.find(item=>item.id===preferences.cover)?.src;
+  const src = coverSource(preferences.cover,customCover);
   return src ? {backgroundImage:'url("'+src+'")', backgroundPosition:"center "+preferences.coverPosition+"%", backgroundSize:"cover"} : {};
 }
 

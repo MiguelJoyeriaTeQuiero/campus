@@ -1,0 +1,26 @@
+.oh-summary { display: grid; gap: clamp(14px, 2vw, 26px); }
+.oh-summary > .tx-back { justify-self: start; }
+.oh-heading { padding: clamp(22px, 3.5vw, 48px); border: 1px solid var(--border); border-radius: 24px; background: linear-gradient(110deg, var(--surface), var(--tq-tint, var(--wash))); }
+.oh-heading h1 { margin: 8px 0 2px; color: var(--ink); font-size: calc(clamp(32px, 3.6vw, 56px) * var(--tq-scale, 1)); line-height: 1.1; letter-spacing: -.055em; overflow-wrap: anywhere; }
+.oh-heading p { color: var(--mut); margin: 0; overflow-wrap: anywhere; }
+.oh-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 16px; margin-top: 16px; color: var(--mut); font-size: .9em; }
+.oh-meta strong { color: var(--n); }
+.oh-layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(230px, .75fr); gap: clamp(14px, 1.8vw, 26px); align-items: start; }
+.oh-stages header span, .oh-step-status { color: var(--mut); font-size: .9em; }
+.oh-stages ol { padding: 0; margin: 15px 0 0; list-style: none; }
+.oh-stages ol > li { display: grid; grid-template-columns: 31px minmax(0, 1fr); align-items: start; gap: 12px; border-top: 1px solid var(--border); padding-block: 15px; }
+.oh-stop { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; color: var(--mut); font-size: .85em; }
+.oh-done { color: var(--n); background: var(--tq-tint, var(--wash)); }
+.oh-checks { display: grid; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+.oh-checks li { display: flex; align-items: baseline; gap: 7px; color: var(--mut); }
+.oh-checks li > span { display: inline-flex; align-self: flex-start; padding: 2px; border-radius: 50%; margin-top: 2px; }
+.oh-stages li p, .oh-stages blockquote { margin: 6px 0 0; color: var(--mut); overflow-wrap: anywhere; }
+.oh-stages blockquote { border-inline-start: 2px solid var(--border); padding-inline-start: 12px; }
+.oh-card { display: grid; gap: 14px; justify-items: start; }
+.oh-card > h2 { margin: 0; }
+.oh-art { width: min(174px, 100%); margin-inline: auto; }
+.oh-card p { margin: 0; color: var(--mut); overflow-wrap: anywhere; }
+.oh-alert { margin-block: 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.oh-alert p { margin: 0 0 8px; }
+.oh-alert .tx-actions { margin: 0; }
+@media (max-width: 720px) { .oh-layout { grid-template-columns: minmax(0, 1fr); } }

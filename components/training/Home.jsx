@@ -129,7 +129,7 @@ function StudentShortcuts({shortcuts,procedures}) {
 }
 
 export function Dashboard({ data, admin, user, home, onSessionExpired }) {
-  const {preferences,customCover,procedures}=useAppearance();
+  const {preferences,customCover,coverReady,procedures}=useAppearance();
   const {activity,progress}=useHomeActivity(user,home,onSessionExpired);
   const unfinished=progress.items?.find(item=>!item.completed && item.seconds>0);
   const {agenda,featured,pendingCount,overdueCount,path,starter,recommended=[]}=data;
@@ -153,7 +153,7 @@ export function Dashboard({ data, admin, user, home, onSessionExpired }) {
         </div>
       </div>
       {featured && <FeaturedSession edition={featured}/>}
-    </header> : <StudentHero {...{activity,unfinished,progress,data,featured,path,starter,name,preferences,customCover}}>
+    </header> : <StudentHero {...{activity,unfinished,progress,data,featured,path,starter,name,preferences,customCover,coverReady}}>
       <StudentShortcuts shortcuts={preferences.shortcuts} procedures={procedures || []}/>
     </StudentHero>}
 
@@ -179,6 +179,7 @@ export function Dashboard({ data, admin, user, home, onSessionExpired }) {
       <div className="learn-side">
         <section className="tx-panel learn-panel">
           <div className="learn-panel-head"><h2>Gestión del equipo</h2></div>
+          <ActionRow href={txHref("acogidas")} icon="camino" title="Onboarding de incorporaciones" detail="Iniciar una acogida o consultar su recorrido"/>
           <ActionRow href={txHref("apoyo")} icon="checklist" title="¿Dónde se atasca el equipo?" detail={supportDetail}/>
             <ActionRow href={txHref("solicitudes")} icon="solicitudes" title="Revisar solicitudes" detail={pendingCount === 0 ? "Todo al día" : pendingCount === 1 ? "1 solicitud pendiente" : pendingCount + " solicitudes pendientes"} />
             {overdueCount > 0 && <ActionRow href={txHref("convocatorias/" + data.firstOverdueId)} icon="checklist" title="Cerrar convocatorias" detail={overdueCount === 1 ? "1 sesión ha llegado a su fecha de fin" : overdueCount + " sesiones han llegado a su fecha de fin"} />}
@@ -201,12 +202,12 @@ export function Dashboard({ data, admin, user, home, onSessionExpired }) {
       <StudentExperiences/>
       <section className="practice-invites" aria-label="Prácticas de tienda">
         <Link className="practice-invite" href={txHref("ojo-de-joyera")}>
-          <img src="/fotos/mesa-taller.webp" alt="" width="180" height="112"/>
+          <img src="/fotos/inicio/mesa-taller-480-5204fec44301.webp" alt="" width="180" height="112" loading="lazy" decoding="async" fetchPriority="low"/>
           <div><h2>Ojo de joyera</h2><p>Amplía la pieza y compara tu marca con la del taller.</p>
             <span>Examinar piezas <Icon name="arrow" size={16}/></span></div>
         </Link>
         <Link className="practice-invite" href={txHref("escaparate")}>
-          <img src="/materiales/escaparate/portada.webp" alt="" width="180" height="112"/>
+          <img src="/materiales/escaparate/portada.webp" alt="" width="180" height="112" loading="lazy" decoding="async" fetchPriority="low"/>
           <div><h2>El escaparate de cinco segundos</h2><p>Monta una vitrina y descubre qué joya recuerda otra persona.</p>
             <span>Montar mi vitrina <Icon name="arrow" size={16}/></span></div>
         </Link>

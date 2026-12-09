@@ -3,6 +3,9 @@ const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
 /** @type {import('next').NextConfig} */
 const config = {
   poweredByHeader: false,
+  async headers() {
+    return [{source:'/fotos/inicio/:file',headers:[{key:'Cache-Control',value:'public, max-age=31536000, immutable'}]}];
+  },
   reactStrictMode: true,
   outputFileTracingRoot: __dirname,
   outputFileTracingIncludes: { '/campus/guia/laminas/*': ['./server/guide-plates/*.webp'] },
